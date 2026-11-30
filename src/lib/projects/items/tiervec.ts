@@ -44,7 +44,7 @@ export const tiervec: Project = {
         eyebrow: "Measured",
         title: "Recall at 100,000 and about 1,000,000 vectors.",
         body: [
-          "Recall@10 is the share of the true ten nearest vectors that a search returns. The published runs measure recall only. Each setting was built once, on low-power or efficiency cores of a laptop, in runs that were not timed studies, so they say nothing about speed.",
+          "Recall@10 is the share of the true ten nearest vectors that a search returns. These runs measure recall only. Each setting was built once, on low-power or efficiency cores of a laptop, in runs that were not timed studies, so they say nothing about speed.",
           {
             type: "paperTable",
             caption: "Recall@10 at the default search setting (ef 100), one build each. The real set has 999,000 vectors in its large size.",
@@ -100,6 +100,7 @@ export const tiervec: Project = {
           `Each idea's source, bar, and numbers are in [the list of ideas](${screens}), which links the results of each one: for example [S4](${screen("s4-results")}) and [S15](${screen("s15-results")}), the two that changed the library.`,
           "Six passed, S19 met its bound, and fifteen failed. Many of the failures (S1, S5, S6, S9, S12, S17, S18, and S22) are about one graph that is updated in place through many writes. In the long runs (S6, S9, and S17) such a graph lost the links between clusters, until thousands of rows could no longer be reached. The default tier never changes a graph after it is sealed: a merge rebuilds it from the live rows.",
           `A separate comparison asked whether one graph updated in place beats the segments ([the results](${screen("segments-against-one-graph-results")})). The challengers were tiervec's own graph, JVector, and Lucene, three seeds each, under a rule written before the runs. On the two collection shapes that the rule judges, none of them beat the segments: each either lost recall or did more work per write. This is a screen on generated data, with no timing.`,
+          `A later run counted lost rows: live rows that a search with the row's own vector no longer finds ([the run](https://github.com/humemai/tiervec/issues/250#issuecomment-7268153147)). It used 10,000 generated rows of 768 dimensions through 15 turnovers, with three seeds and no timing. At its worst checkpoint, the default tier lost 4 to 7 of the 10,000 rows and the exact scan lost none. One graph updated in place lost 148 to 262, a new graph built at every checkpoint lost 36 to 59, and Lucene lost 92 to 216, while Lucene's mean recall stayed at 0.9847 to 0.9897. The mean recall can hide rows that an agent would lose.`,
           `The result files of every cited run are kept in the repository, with [an index](${tiervecBlob("results/screen/index.md")}), because GitHub deletes the files of a run after 90 days.`,
         ],
       },
@@ -110,9 +111,9 @@ export const tiervec: Project = {
         title: "What is not known yet.",
         body: [
           `**How large is an agent's memory?** The design assumes that a memory per user holds hundreds to a few thousand vectors. That assumption rests on three benchmark datasets that their authors built or edited (Mem0's evaluation, LoCoMo, and LongMemEval). No source read so far measures a memory in real use. The exact path and one index per collection depend on it, so it is the first assumption to confirm ([the credibility check](${tiervecBlob("docs/CREDIBILITY-2026-11-30.md")})).`,
-          "**Speed.** No run so far was a timed study, and nothing is measured at 10,000,000 vectors.",
+          `**Speed.** Timed studies exist only for narrow questions: the merge policy ([#4](https://github.com/humemai/tiervec/issues/4)), a seal beside a large merge ([#216](https://github.com/humemai/tiervec/issues/216)), the cost of a fixed order of the lane sums in the kernels ([#169](https://github.com/humemai/tiervec/issues/169)), and when a filtered search should scan first ([#12](https://github.com/humemai/tiervec/issues/12)). Their files are in [results/](${tiervecTree("results")}). No general speed claim is made, and nothing is measured at 10,000,000 vectors.`,
           "**Writers at scale.** Concurrent readers and writers are tested at small sizes only.",
-          `**Is it the best index for agent memory?** That is not shown. The benchmark that would settle it is [defined](${tiervecBlob("docs/AGENT-MEMORY-BENCHMARK.md")}) and not built yet.`,
+          `**Is it the best index for agent memory?** That is not shown. [The agent-memory benchmark](${tiervecBlob("docs/AGENT-MEMORY-BENCHMARK.md")}) is built: it replays a stream of creates, updates, deletes, searches, filtered searches, and restarts, and counts recall, lost rows, and work. What it lacks are its timed parts, real embeddings, and a study of many collections.`,
           "**Inside an engine.** No database engine runs tiervec yet.",
         ],
       },

@@ -32,8 +32,11 @@ export const humemdb: Project = {
         body: [
           "SQLite stays the source of truth. The application's own tables become a graph through a declared mapping. HumemDB proposes the mapping from the tables and their keys, a written mapping can override the proposal, and the mapping is kept in a table inside the same SQLite file. A table that only links two others becomes a relationship.",
           "The language is standard openCypher, with no extensions of its own, and Neo4j's answers are the reference for what a query should return. Keyword and vector search come in as procedures that use Neo4j's names for the same operations.",
-          "The first version writes only on SQLite, and caps a bounded path query at 6 steps by default. A statement it cannot run is refused, and the refusal names the fix: the table, mapping entry, or option that would make it work.",
-          "These decisions date from 2026-11-30 and are provisional. The choice of parser waits for a check of its sources and for an A/B test, and whether a Cypher library comes before a database around it is still open.",
+          "The first thing to build is `humemdb-cypher`, a narrow Cypher library over the user's own SQLite tables, on the user's connection and in the user's transaction. The full database is held back.",
+          "Writes, the database layer, and generic graph tables for names that the schema does not have wait until three schemas or users from outside the project want the Cypher path. When writes are built, they run on SQLite only.",
+          "The first scope has keyword search with SQLite FTS5, tested together with vectors and a filter. It also has text search in Chinese, Japanese, and Korean: FTS5 `trigram`, with a `LIKE` fallback for words shorter than three characters, tested on real text.",
+          "A bounded path query is capped at 6 steps by default. A statement that the library cannot run is refused, and the refusal names the fix: the table, mapping entry, or option that would make it work.",
+          "These decisions date from 2026-11-30. Nothing is built, so new evidence can reverse any of them, and the choice of parser is still marked provisional.",
         ],
       },
       {
@@ -43,9 +46,9 @@ export const humemdb: Project = {
         title: "What the research found.",
         body: [
           `**Others already offer most of it.** Several projects offer SQL, graph queries, and vectors in one embedded store, in whole or in part, and LadybugDB's SQLite extension has graph pattern matching over SQLite tables in its source and tests. One narrow gap is left: Cypher over the application's own tables, on its own connection and in its transaction. No user asking for it was found, which is weak evidence either way ([landscape](${note("landscape.md")})).`,
-          `**Three ways to store a graph in one SQLite file.** They were tried with hand-written SQL on an agent memory. A mapping over the user's own tables keeps those tables, but needed a person for 13 of 20 agent steps. Generic node and edge tables needed nobody, but have no types. Typed tables that the graph creates refused 6 of 7 names that a model made up ([graph storage designs](${note("graph-storage-designs.md")})).`,
+          `**Three ways to store a graph in one SQLite file.** They were tried with hand-written SQL on an agent memory. A mapping over the user's own tables keeps those tables, but in 13 of the 20 steps (10 writes and 3 reads) a person had to change the schema first. Generic node and edge tables needed nobody, but have no types. Typed tables that the graph creates refused 6 of 7 names that a model made up ([graph storage designs](${note("graph-storage-designs.md")})).`,
           `**Existing tools, run side by side.** Existing tools were installed and run on the same agent memory statements, with Neo4j as the reference. Every one of them answered some cases differently from Neo4j without an error: on 46 awkward cases, cypher-to-sql differed in 1, GraphQLite in 4, and LadybugDB over typed tables in 14. None of them runs Cypher over the application's own tables inside the application's transaction. Each figure holds for the version that ran ([engines A/B](${note("graph-engines-ab.md")})).`,
-          `**What agents send.** A corpus holds 468 Cypher statements: 417 that 9 agent memory and RAG frameworks send to Neo4j at pinned releases, 10 from prompts and tutorials, and 41 written the way a coding agent would. 143 of the 417 framework statements contain a write. With the writes that the plan allows in its first version, that version runs 173 of the 417 as they are sent, and 131 without them ([agent Cypher corpus](${note("experiments/agent-cypher/README.md")})).`,
+          `**What agents send.** A corpus holds 468 Cypher statements: 417 that 9 agent memory and RAG frameworks send to Neo4j at pinned releases, 10 from prompts and tutorials, and 41 written the way a coding agent would. The first version runs 131 of the 417 framework statements as they are sent. 143 of the 417 contain a write, so until writes are built those frameworks can read through it but not store ([agent Cypher corpus](${note("experiments/agent-cypher/README.md")})).`,
           `**What people want from a multi-model database.** They ask for pieces, not for "multi-model": one file and no server, keyword and vector search together with filters, JSON next to tables, and text search that works in their language. Time series and geospatial data are rare in agent memory: in 11 agent memory projects, 24 of 13,942 issues mention time series and 6 mention geospatial topics. SQLite already has most of the pieces ([multi-model demand](${note("multi-model-demand.md")})).`,
         ],
       },
@@ -55,7 +58,8 @@ export const humemdb: Project = {
         eyebrow: "Status",
         title: "Nothing is built yet.",
         body: [
-          "HumemDB and its Cypher part, `humemdb-cypher`, have no code yet. The plan is to write both in Rust, in one repository. A check of how far the sources behind the newest notes can be trusted is still open, so their figures may move.",
+          "HumemDB and its Cypher part, `humemdb-cypher`, have no code yet. The plan is to write both in Rust, in one repository.",
+          `A check of how far the sources behind the newest notes can be trusted is done ([the credibility check](${note("credibility.md")})). Much of what the notes lean on is young or small, often a project with one main author or under a year old. The notes are strongest where they measured on SQLite, DuckDB, and PostgreSQL themselves.`,
           "The software page has no install step yet. It fills in with the first release that can be installed.",
         ],
       },
