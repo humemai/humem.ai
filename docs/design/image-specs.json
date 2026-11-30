@@ -46,5 +46,37 @@
     "purpose": "This image will be the cover of the news post about the ArcadeDB in Python paper in the SciPy Proceedings. It should communicate one database that lives inside a Python program and holds three kinds of data: documents, a graph and vectors.",
     "show": "One large rounded-square container drawn as a thick oxblood outline. Inside it, near the top and centered, one solid filled oxblood database cylinder (a flat elliptical top on a short body). Below the cylinder, three solid filled oxblood shapes in a row with equal gaps: a plain page rectangle on the left; in the middle a small triangle of three round nodes joined by plain lines, drawn solid filled rose; on the right three short parallel arrows pointing up and to the right, of different lengths. From the bottom of the cylinder, three thick oxblood lines run down, one to each of the three shapes.",
     "alt": "Illustration of a database cylinder inside a larger rounded square, connected to a page, a small graph of three nodes and three arrows, standing for one database inside a Python process that holds documents, a graph and vectors."
+  },
+  {
+    "id": "tiervec-research",
+    "out": "public/images/projects/project-tiervec.png",
+    "aspect": "1:1",
+    "purpose": "This image will be used on the tiervec research page and its card. The page is a study of vector search for agent memory, where every idea is tried against a bar written before it runs, and every result is kept, failures included. It should communicate ideas measured against one fixed bar.",
+    "show": "One thick straight horizontal oxblood line across the middle of the frame, the bar. Five solid filled circles of equal size in a row, evenly spaced from left to right, at different heights: two sit above the line and three hang below it. The circle above the line nearest the center is solid filled rose; the other four are solid filled oxblood. Nothing else.",
+    "alt": "Illustration of five circles at different heights around one horizontal line, one rose circle above it, standing for ideas measured against a bar written before they ran."
+  },
+  {
+    "id": "tiervec-software",
+    "out": "public/images/projects/project-tiervec-software.png",
+    "aspect": "1:1",
+    "purpose": "This image will be used on the tiervec software page and its card. tiervec is a Java library of vector indexes that keeps sealed segments and a small exact tail, so a new vector is found by the next search. It should communicate a few sealed blocks and one fresh item that is already in place.",
+    "show": "One thick straight horizontal oxblood baseline in the lower half. Standing on it, from left to right with even gaps: three solid filled oxblood upright rounded rectangles, the first the tallest and each next one shorter; then one small open rounded-square container drawn as a thick oxblood outline, as tall as the shortest rectangle, holding one solid filled rose circle at its center. Nothing else.",
+    "alt": "Illustration of three solid blocks of falling height and a small open box holding a rose circle on one baseline, standing for sealed segments and a fresh vector that the next search finds."
+  },
+  {
+    "id": "humemdb-research",
+    "out": "public/images/projects/project-humemdb.png",
+    "aspect": "1:1",
+    "purpose": "This image will be used on the HumemDB research page and its card. The page studies running graph queries over the tables an application already keeps in SQLite. It should communicate a plain table read as a graph.",
+    "show": "On the left, a three-by-three grid of nine small solid filled oxblood squares with even gaps, standing for a table. On the right, four solid filled circles joined by four thick oxblood edges into a diamond: the top, left and bottom circles oxblood, the right circle rose. One thick straight oxblood line runs from the right side of the grid to the left circle of the diamond. Nothing else.",
+    "alt": "Illustration of a grid of squares joined by one line to a small diamond-shaped graph with one rose node, standing for graph queries over a table."
+  },
+  {
+    "id": "humemdb-software",
+    "out": "public/images/projects/project-humemdb-software.png",
+    "aspect": "1:1",
+    "purpose": "This image will be used on the HumemDB software page and its card. HumemDB will run graph queries over an application's own SQLite tables, inside the application's own process. It should communicate a table and a graph held together inside one application.",
+    "show": "One large rounded-square container drawn as a thick oxblood outline. Inside it, in the lower half, a row of three small oxblood squares side by side with even gaps, each one filled solid with flat oxblood color from edge to edge. Above the row, centered, a small triangle of three solid filled rose circles joined by three thick rose edges. Nothing else.",
+    "alt": "Illustration of a rounded frame holding a row of three squares and a small rose triangle graph above them, standing for graph queries over an application's own tables."
   }
 ]
