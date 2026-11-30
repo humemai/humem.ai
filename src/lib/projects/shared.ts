@@ -1,6 +1,12 @@
 export const sidnProjectUrl =
   "https://www.sidnfonds.nl/projecten/audit-ready-local-ai-memory-for-public-interest-use";
 
+export const auditReadyMemoryRepoUrl = "https://github.com/humemai/audit-ready-memory";
+export const auditReadyMemoryDocsUrl = "https://docs.humem.ai/audit-ready-memory/latest/";
+// A file on the main branch of the audit-ready-memory repository. The docs site serves release 0.0.2, which has no
+// benchmark or demo guide yet, so the pages link the main-branch files they describe.
+export const auditReadyMemoryBlob = (path: string) => `${auditReadyMemoryRepoUrl}/blob/main/${path}`;
+
 export const hybridIntelligenceUrl = "https://www.hybrid-intelligence-centre.nl/";
 
 export const arcadeDbUpstreamRepoUrl = "https://github.com/ArcadeData/arcadedb";

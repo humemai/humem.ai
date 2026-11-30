@@ -189,7 +189,9 @@ Aspect ratio: 16:9 landscape.
 ```
 
 Filename: `project-audit-ready-memory.png`
-Alt text: `Illustration of traceable and explainable AI memory records.`
+Alt text: `Illustration of six rounded blocks in two rows, joined in order by one rose line that ends in a rose dot, standing for a memory kept as a log of events in order.`
+
+Since 2026-11-30 the one image serves both Audit-Ready Memory pages, research and software, and their cards, as ArcadeDB's does. The prompt above is the one it was generated from, so it still names a single project page.
 
 ## 5. Removed
 
