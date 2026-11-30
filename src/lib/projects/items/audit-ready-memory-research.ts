@@ -4,11 +4,13 @@ import { auditReadyMemoryBlob, auditReadyMemoryDocsUrl, auditReadyMemoryRepoUrl,
 // The research page of Audit-Ready Memory: the question, the design and why, what is built and how it is checked, what
 // is measured, and what is open. How to install and use it is on the software page (audit-ready-memory.ts). Every figure
 // here comes from the main branch of humemai/audit-ready-memory: docs/guide/benchmarks.md, benchmarks/data/,
-// benchmarks/performance.py, docs/guide/memory-model.md, CHANGELOG.md and .github/workflows/test.yml.
+// benchmarks/performance.py, docs/guide/memory-model.md, CHANGELOG.md and .github/workflows/test.yml. The timings
+// come from benchmarks/results/2026-11-27-mini/ there; scripts wrote the figures from its raw files.
 const memoryModel = auditReadyMemoryBlob("docs/guide/memory-model.md");
 const benchmarks = auditReadyMemoryBlob("docs/guide/benchmarks.md");
 const limitations = auditReadyMemoryBlob("docs/guide/limitations.md");
 const retention = auditReadyMemoryBlob("docs/guide/retention-and-deletion.md");
+const timings = auditReadyMemoryBlob("benchmarks/results/2026-11-27-mini/summary.md");
 
 export const auditReadyMemoryResearch: Project = {
   slug: "audit-ready-memory-research",
@@ -94,10 +96,23 @@ export const auditReadyMemoryResearch: Project = {
         id: "measured",
         navLabel: "Measured",
         eyebrow: "Measured",
-        title: "No timing is published yet.",
+        title: "Every time limit was met on one machine.",
         body: [
           "The benchmark set checks correctness. Each check passes or fails, and nothing is timed by default.",
-          "Time limits are written down for five everyday operations: writing one event, replaying the whole log, a search with the record of its read, one Cypher query, and reopening the database, each at 1,000 and 10,000 events. They were set on 27 November 2026, before any measurement. They ask whether the memory is fast enough behind an interactive assistant on a modest machine. They do not compare it with other systems. No timing is published yet.",
+          "Time limits are written down for five everyday operations: writing one event, replaying the whole log, a search with the record of its read, one Cypher query, and reopening the database, each at 1,000 and 10,000 events. They were set on 27 November 2026, before any measurement. They ask whether the memory is fast enough behind an interactive assistant on a modest machine. They do not compare it with other systems. The limit applies to the 95th percentile of each operation.",
+          `They were then measured on one machine, three times, on 27 November 2026 (UTC), from the commit that set them: an Intel Core i9-12900HK limited to two cores, with turbo off. All 30 limit checks were met (five operations at two sizes, in each of the three runs), and the correctness checks gave the same result in every run. The closest to its limit was a search with the record of its read at 10,000 events: 226.22 ms at the 95th percentile, against a limit of 2,500 ms. One machine and three runs show that the limits hold there, not on every machine. [The table and the raw files](${timings}) are in the repository, with the script that writes one from the other.`,
+          {
+            type: "paperTable",
+            caption: "Time at the 95th percentile, the median of three runs, with the limit set before measuring.",
+            columns: ["Operation", "1,000 events", "Limit", "10,000 events", "Limit"],
+            rows: [
+              ["Write one event", "0.99 ms", "50 ms", "1.05 ms", "50 ms"],
+              ["Replay the whole log", "17.31 ms", "500 ms", "178.70 ms", "2,000 ms"],
+              ["Search and record the read", "28.57 ms", "750 ms", "226.22 ms", "2,500 ms"],
+              ["One Cypher query", "0.13 ms", "500 ms", "10.57 ms", "500 ms"],
+              ["Reopen the database", "5.91 ms", "10,000 ms", "4.77 ms", "10,000 ms"],
+            ],
+          },
           "The checks also have limits of their own. One made-up input of 300 operations shows that the rules hold on that input, not on every input. The second implementation has the same author as the library, so a misunderstanding that both share would pass. The deletion checks show that content is no longer read, not that it is erased.",
         ],
       },
@@ -111,7 +126,7 @@ export const auditReadyMemoryResearch: Project = {
           "**Erasure.** Removing one item from disk while the log still proves what happened is not solved. The three ways above are choices made when the memory is set up.",
           "**Scale.** Replay reads the whole log on every call, and search reads all visible content, so both take time in proportion to the log. That is fine at the size of the demo and will not be at millions of events. There is no snapshot and no index yet.",
           "**One writer.** The store counts `seq` in one process, so two writers on one database would collide. Concurrent writers are not supported and not tested.",
-          "**Speed.** The time limits above are written down and not yet measured.",
+          "**Speed.** The time limits above are measured on one machine only, and only up to 10,000 events.",
           "**The model.** Replay rebuilds the memory and the context given to a model, not what the model wrote. Language models are not deterministic, and nothing here makes them so. The input to the model is the part an audit can check.",
           "**Encryption.** The database is plain content in a local folder. The documentation leaves its protection to file permissions and disk encryption on the machine.",
           `**Out of scope.** Vector search, document understanding, and many users who share one memory with their own permissions are not part of this library. The repository leaves them to HumemAI's wider work ([the limitations](${limitations})).`,
