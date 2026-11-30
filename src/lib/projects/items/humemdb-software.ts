@@ -16,14 +16,15 @@ export const humemdbSoftware: Project = {
         eyebrow: "Status",
         title: "Nothing to install yet.",
         body: [
-          "HumemDB is meant to run Cypher graph queries over an application's own SQLite tables. It has no code yet, so there is nothing to install. This page fills in with the first release that can be installed.",
+          "HumemDB is an embedded database for agent memory. One file, two languages (SQL and Cypher), and two engines: SQLite runs transactions, DuckDB runs analytics, and HumemDB routes each query to the right one. Keyword and vector search are built in.",
+          "What exists today is its Cypher part, `humemdb-cypher`, which compiles Cypher reads to SQLite's SQL, with its tests against Neo4j. Neither is published. The database itself is not built yet, so there is nothing to install. Its first release will run everything on SQLite, with keyword and vector search, and DuckDB comes after. This page fills in with the first release that can be installed.",
           "Until then, the question, the plan, and the findings are on the [HumemDB research page](/research/humemdb), and the work happens in the [repository](https://github.com/humemai/humemdb).",
         ],
       },
     ],
   },
   summary:
-    "Cypher graph queries over an application's own SQLite tables, for agent memory. Nothing can be installed yet: this page fills in with the first release.",
+    "An embedded database for agent memory: one SQLite file with SQL and Cypher, and keyword and vector search built in. Nothing can be installed yet.",
   image: {
     src: "/images/projects/project-humemdb.png",
     alt: "Illustration of a grid of squares joined by one line to a small diamond-shaped graph with one rose node, standing for graph queries over a table.",

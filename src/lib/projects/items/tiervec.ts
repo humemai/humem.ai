@@ -3,7 +3,9 @@ import { tiervecBlob, tiervecDocsUrl, tiervecRepoUrl, tiervecTree } from "../sha
 
 // The research page of tiervec: the question, the design, what was measured, and what is open. How to install and use
 // it is on the software page (tiervec-software.ts). Every figure here comes from docs/EVIDENCE.md, docs/SCREEN-IDEAS.md
-// and docs/CREDIBILITY-2026-11-30.md in humemai/tiervec, which print them from the result files under results/.
+// and docs/CREDIBILITY-2026-11-30.md in humemai/tiervec, which print them from the result files under results/, or
+// straight from a result file's analysis.txt (results/249/dbpedia-100k, results/249/synthetic-1m, results/12/below),
+// checked against it by script when it was written.
 const evidence = tiervecBlob("docs/EVIDENCE.md");
 const screens = tiervecBlob("docs/SCREEN-IDEAS.md");
 const screen = (anchor: string) => `${screens}#${anchor}`;
@@ -36,6 +38,7 @@ export const tiervec: Project = {
           "When the tail is full, its vectors are sealed into a segment: a graph index (HNSW, the usual graph design for vector search) that never changes again. Segments are merged in the background and swapped in at once, so a search never waits for a merge.",
           "Below a size threshold no graph is built at all, and every search is an exact scan. For a small collection, a scan is exact and needs no graph to build or keep up. Each collection gets its own index.",
           "A delete or an update leaves a marker with a version, which also covers an id that the database reuses after a delete. The database stays the source of truth: the index can rebuild everything it holds from the database's rows, so transactions and recovery stay with the database.",
+          `[The tier policy](${tiervecBlob("docs/TIER-POLICY.md")}) says which search algorithm and which vector codes each tier uses, which methods from research and other software could serve each one, and which studies would decide. It changes no default. Its reading of the evidence so far: under churn and at these sizes, the shape above holds, and the strongest candidate change is a compact code for sealed segments.`,
         ],
       },
       {
@@ -57,6 +60,7 @@ export const tiervec: Project = {
           "On the real embeddings, recall fell by 0.0180 from the small size to the large one. The bar written before the runs allowed 0.03, so this run shows no drop with size. On the generated data, recall fell to 0.5830. A larger build there (`M` 32 and `efConstruction` 400) brought it back to 0.8385, and one rebuilt segment in place of the merges did not. On that data, that points at the build settings, not at the merges.",
           `The result files are in [results/106/real](${tiervecTree("results/106/real")}) and [results/106/synthetic](${tiervecTree("results/106/synthetic")}). The [evidence page](${evidence}) prints its tables from them, with the commit, the command, and what each study does not claim.`,
           `A second study asked whether a merge that inserts into the largest segment can replace a full rebuild. At 100,000 rows of the real set, with one search thread and 10 generations of writes, it missed the bound on search latency in both cells with deletes, so the rebuild stays the default ([results/16](${tiervecTree("results/16")})).`,
+          `A third comparison counted the work of tiervec's merges against the compactor of JVector, which a branch of ArcadeDB uses, through ten merges with deletes and new rows ([results/249](${tiervecBlob("results/249/README.md")})). On real embeddings at 100,000 rows and on 1,000,000 generated rows, the merge that inserts into the largest segment did 2.00 to 79.34 times fewer distance computations than the compactor. At a narrow search beam (\`ef\` 10) on the 1,000,000 rows, the compactor lost 0.0183 to 0.0446 of recall over the merges and left 71 to 159 live rows that a walk from the graph's entry no longer reaches. Both tiervec merges stayed within the recall bar of 0.01 and left no such row. The insert merge has a weakness of its own: the rows that a search with their own vector misses grow over the merges ([#283](https://github.com/humemai/tiervec/issues/283), open). The run counts work, one run per arm, and times nothing.`,
         ],
       },
       {
@@ -112,7 +116,7 @@ export const tiervec: Project = {
         title: "What is not known yet.",
         body: [
           `**How large is an agent's memory?** The design assumes that a memory per user holds hundreds to a few thousand vectors. That assumption rests on three benchmark datasets that their authors built or edited (Mem0's evaluation, LoCoMo, and LongMemEval). No source read so far measures a memory in real use. The exact path and one index per collection depend on it, so it is the first assumption to confirm ([the credibility check](${tiervecBlob("docs/CREDIBILITY-2026-11-30.md")})).`,
-          `**Speed.** Timed studies exist only for narrow questions: the merge policy ([#4](https://github.com/humemai/tiervec/issues/4)), a seal beside a large merge ([#216](https://github.com/humemai/tiervec/issues/216)), the cost of a fixed order of the lane sums in the kernels ([#169](https://github.com/humemai/tiervec/issues/169)), and when a filtered search should scan first ([#12](https://github.com/humemai/tiervec/issues/12)). Their files are in [results/](${tiervecTree("results")}). No general speed claim is made, and nothing is measured at 10,000,000 vectors.`,
+          `**Speed.** Timed studies exist only for narrow questions: the merge policy ([#4](https://github.com/humemai/tiervec/issues/4)), a seal beside a large merge ([#216](https://github.com/humemai/tiervec/issues/216)), the cost of a fixed order of the lane sums in the kernels ([#169](https://github.com/humemai/tiervec/issues/169)), and when a filtered search should scan first ([#12](https://github.com/humemai/tiervec/issues/12)). Their files are in [results/](${tiervecTree("results")}). The last one changed a default on the main branch: a filtered search whose sample says that the filter allows at most 2% of a segment's rows now scans the allowed rows exactly from the start (\`filterScanBelow\` 0.02). On one laptop, all 135 cells at shares up to 2% were faster by median time, and none of the 243 cells was slower or lost recall. No general speed claim is made, and nothing is measured at 10,000,000 vectors.`,
           "**Writers at scale.** Concurrent readers and writers are tested at small sizes only.",
           `**Is it the best index for agent memory?** That is not shown. [The agent-memory benchmark](${tiervecBlob("docs/AGENT-MEMORY-BENCHMARK.md")}) is built: it replays a stream of creates, updates, deletes, searches, filtered searches, and restarts, and counts recall, lost rows, and work. What it lacks are its timed parts, real embeddings, and a study of many collections.`,
           "**Inside an engine.** No database engine runs tiervec yet.",
