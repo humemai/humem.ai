@@ -134,7 +134,7 @@ export const tiervec: Project = {
     "A study of vector search for agent memory, where vectors change all the time. Every idea tried is listed with its bar and its result, failures included.",
   image: {
     src: "/images/projects/project-tiervec.png",
-    alt: "Illustration of five circles at different heights around one horizontal line, one rose circle above it, standing for ideas measured against a bar written before they ran.",
+    alt: "Illustration of three solid blocks of falling height and a small open box holding a rose circle on one baseline, standing for sealed segments and a fresh vector that the next search finds.",
   },
   problem: "",
   solution: "",
