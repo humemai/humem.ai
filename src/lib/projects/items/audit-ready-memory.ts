@@ -93,7 +93,7 @@ export const auditReadyMemory: Project = {
         title: "Released, on the main branch, and not yet.",
         body: [
           "**Released.** 0.0.2 on PyPI, from 14 August 2026: the append-only log, replay, tombstone deletion, keyword search, and an optional assistant.",
-          `**Main branch.** The graph, keep times, read-only Cypher, and a benchmark set with a documented input and output. Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
+          `**Main branch.** The graph, keep times, read-only Cypher, and a benchmark set with a documented input and output, timed on one machine against limits set beforehand ([the results](/research/audit-ready-memory#measured)). Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
           "**Tested.** GitHub Actions runs the tests, the benchmark set, and the examples on Python 3.11 and 3.14 for every push and pull request.",
           `**Limits.** A deletion hides an item from every read but does not erase it from disk. Search matches words only. One process writes at a time. There is no encryption on disk, and the log is not tamper-evident. [The limitations](${auditReadyMemoryBlob("docs/guide/limitations.md")}) say more.`,
         ],
