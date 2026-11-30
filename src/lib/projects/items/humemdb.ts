@@ -67,6 +67,10 @@ export const humemdb: Project = {
   },
   summary:
     "A study of Cypher graph queries over an application's own SQLite tables, inside its own transaction, beside keyword and vector search. Nothing is built yet.",
+  image: {
+    src: "/images/projects/project-humemdb.png",
+    alt: "Illustration of a grid of squares joined by one line to a small diamond-shaped graph with one rose node, standing for graph queries over a table.",
+  },
   problem: "",
   solution: "",
   links: [

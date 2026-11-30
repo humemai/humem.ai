@@ -24,6 +24,10 @@ export const humemdbSoftware: Project = {
   },
   summary:
     "Cypher graph queries over an application's own SQLite tables, for agent memory. Nothing can be installed yet: this page fills in with the first release.",
+  image: {
+    src: "/images/projects/project-humemdb-software.png",
+    alt: "Illustration of a rounded frame holding a row of three squares and a small rose triangle graph above them, standing for graph queries over an application's own tables.",
+  },
   problem: "",
   solution: "",
   links: [

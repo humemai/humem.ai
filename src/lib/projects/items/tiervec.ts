@@ -63,7 +63,7 @@ export const tiervec: Project = {
         id: "screens",
         navLabel: "Screens",
         eyebrow: "Screens",
-        title: "Twenty-two ideas, each with a bar written before it ran.",
+        title: "Twenty-three ideas, each with a bar written before it ran.",
         body: [
           "Before an idea goes into the library, it runs on a screen: short runs on GitHub Actions over small collections, most of them generated, with writes, deletes, and updates mixed in, and three seeds each. A screen counts recall and work (distance computations and bytes held), not time. The bar of each idea is written down before its first run. An idea that fails stays on the list with its numbers, so it is not tried twice.",
           {
@@ -95,10 +95,11 @@ export const tiervec: Project = {
               ["S20", "One bit per dimension, in the way of RaBitQ, with an exact rerank", "passed; no time measured"],
               ["S21", "As S20, with a rerank bounded by the error of the estimate", "passed; no time measured"],
               ["S22", "One extra random link per row, to keep clusters connected", "failed: the cost bar was missed"],
+              ["S23", "The extra link of S22 on real embeddings, up to 100,000 rows", "passed: the graph without it also kept every row reachable; not merged"],
             ],
           },
           `Each idea's source, bar, and numbers are in [the list of ideas](${screens}), which links the results of each one: for example [S4](${screen("s4-results")}) and [S15](${screen("s15-results")}), the two that changed the library.`,
-          "Six passed, S19 met its bound, and fifteen failed. Many of the failures (S1, S5, S6, S9, S12, S17, S18, and S22) are about one graph that is updated in place through many writes. In the long runs (S6, S9, and S17) such a graph lost the links between clusters, until thousands of rows could no longer be reached. The default tier never changes a graph after it is sealed: a merge rebuilds it from the live rows.",
+          "Seven passed, S19 met its bound, and fifteen failed. Many of the failures (S1, S5, S6, S9, S12, S17, S18, and S22) are about one graph that is updated in place through many writes. In the long runs on generated data (S6, S9, and S17), such a graph lost the links between clusters, until thousands of rows could no longer be reached. On real text embeddings ([S23](https://github.com/humemai/tiervec/issues/161#issuecomment-7269348454)), the same graph kept the recall of a rebuild, with no unreachable rows, up to 100,000 rows. A re-screen of the earlier failures on that real data is under way. The default tier never changes a graph after it is sealed: a merge rebuilds it from the live rows.",
           `A separate comparison asked whether one graph updated in place beats the segments ([the results](${screen("segments-against-one-graph-results")})). The challengers were tiervec's own graph, JVector, and Lucene, three seeds each, under a rule written before the runs. On the two collection shapes that the rule judges, none of them beat the segments: each either lost recall or did more work per write. This is a screen on generated data, with no timing.`,
           `A later run counted lost rows: live rows that a search with the row's own vector no longer finds ([the run](https://github.com/humemai/tiervec/issues/250#issuecomment-7268153147)). It used 10,000 generated rows of 768 dimensions through 15 turnovers, with three seeds and no timing. At its worst checkpoint, the default tier lost 4 to 7 of the 10,000 rows and the exact scan lost none. One graph updated in place lost 148 to 262, a new graph built at every checkpoint lost 36 to 59, and Lucene lost 92 to 216, while Lucene's mean recall stayed at 0.9847 to 0.9897. The mean recall can hide rows that an agent would lose.`,
           `The result files of every cited run are kept in the repository, with [an index](${tiervecBlob("results/screen/index.md")}), because GitHub deletes the files of a run after 90 days.`,
@@ -131,6 +132,10 @@ export const tiervec: Project = {
   },
   summary:
     "A study of vector search for agent memory, where vectors change all the time. Every idea tried is listed with its bar and its result, failures included.",
+  image: {
+    src: "/images/projects/project-tiervec.png",
+    alt: "Illustration of five circles at different heights around one horizontal line, one rose circle above it, standing for ideas measured against a bar written before they ran.",
+  },
   problem: "",
   solution: "",
   links: [
