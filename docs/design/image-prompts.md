@@ -197,7 +197,7 @@ This visual was removed on 2026-11-15, with its page. Its prompt is in the git h
 
 ## 6. Removed (HumemDB Project Visual)
 
-The HumemDB page was removed on 2026-11-15, and so was its illustration. Its prompt is in the git history. The HumemDB research and software pages that came back on 2026-11-30, and the two tiervec pages, have their own illustrations, generated from `image-specs.json` (`humemdb-research`, `humemdb-software`, `tiervec-research`, and `tiervec-software`). The number stays so the other section numbers keep their meaning.
+The HumemDB page was removed on 2026-11-15, and so was its illustration. Its prompt is in the git history. The HumemDB research and software pages that came back on 2026-11-30, and the two tiervec pages, use one illustration per project, as ArcadeDB does, generated from `image-specs.json` (`humemdb` and `tiervec`). The number stays so the other section numbers keep their meaning.
 
 ## 7. News Visual
 

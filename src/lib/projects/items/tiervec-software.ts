@@ -71,7 +71,7 @@ export const tiervecSoftware: Project = {
   summary:
     "A Java library of vector indexes for agent memory inside a database engine. A new vector is found by the next search. Experimental, on Maven Central.",
   image: {
-    src: "/images/projects/project-tiervec-software.png",
+    src: "/images/projects/project-tiervec.png",
     alt: "Illustration of three solid blocks of falling height and a small open box holding a rose circle on one baseline, standing for sealed segments and a fresh vector that the next search finds.",
   },
   problem: "",
