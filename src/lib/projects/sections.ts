@@ -9,16 +9,16 @@
 export type Section = "software" | "research";
 
 export const projectSections = {
+  "humemdb-software": "software",
+  "tiervec-software": "software",
   "arcadedb-software": "software",
   "arcadedb-python-software": "software",
-  "tiervec-software": "software",
   "audit-ready-memory": "software",
-  "humemdb-software": "software",
+  humemdb: "research",
+  tiervec: "research",
   arcadedb: "research",
   mmdbbench: "research",
   "arcadedb-python": "research",
-  tiervec: "research",
-  humemdb: "research",
   "roomkg-meta-policies": "research",
   "kg-memory-transfer": "research",
   "roomkg-baselines": "research",
