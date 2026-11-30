@@ -1,113 +1,110 @@
 import type { Project } from "../types";
-import { sidnProjectUrl } from "../shared";
+import { auditReadyMemoryBlob, auditReadyMemoryDocsUrl, auditReadyMemoryRepoUrl, sidnProjectUrl } from "../shared";
+
+// The software page of Audit-Ready Memory: what it is, how to install it, a first example, the demo, and its status.
+// The question, the design, the checks, and what is open are on the research page (audit-ready-memory-research.ts).
+// The example uses only calls that release 0.0.2 and the main branch both have; it was run against both, and the
+// output in the text is what it printed.
+const example = [
+  "~~~python",
+  "from audit_ready_memory import Memory, Message",
+  "",
+  'with Memory("./memory-db") as memory:',
+  "    note = memory.add_message(",
+  '        Message(speaker="anna", content="the pump is broken, call me on 06 0000 0000")',
+  "    )",
+  "    memory.add_message(",
+  '        Message(speaker="ben", content="a mechanic will look at the pump")',
+  "    )",
+  "",
+  '    _, hits = memory.recall("pump")',
+  "    print([hit.seq for hit in hits])",
+  "",
+  "    memory.delete(",
+  "        (note.id,),",
+  '        reason="anna asked to remove her phone number",',
+  '        requested_by="anna",',
+  "    )",
+  '    _, hits = memory.recall("pump")',
+  "    print([hit.seq for hit in hits])",
+  "",
+  "    removal = memory.replay().deleted[note.id]",
+  "    print(removal.seq, removal.reason)",
+  '    print(len(memory), "events")',
+  "~~~",
+].join("\n");
 
 export const auditReadyMemory: Project = {
   slug: "audit-ready-memory",
   title: "Audit-Ready Memory",
   editorialPage: {
     layout: "editorial",
-    linksHeading: "Links and code.",
+    linksHeading: "Docs and code.",
     sections: [
       {
-        id: "auditability",
-        navLabel: "Auditability",
-        eyebrow: "Auditability",
-        title: "AI memory needs explicit audit trails instead of opaque retention.",
+        id: "what",
+        navLabel: "What it is",
+        eyebrow: "What it is",
+        title: "A memory for AI agents that keeps a log.",
         body: [
-          "Many AI systems still handle memory in opaque model state or hosted tooling that was not designed for public-interest accountability. That makes it difficult to inspect what the system retained, understand why it behaved a certain way, or explain how a past decision was produced.",
-          "Audit-Ready Memory starts from the idea that memory is infrastructure, not a capability claim. Teams that need governance, inspection, and operational trust need a memory layer that exposes those properties directly.",
+          "Audit-Ready Memory is a Python library. It keeps an AI agent's memory as an append-only log of events in an embedded ArcadeDB database, on your own machine, with no server. Every write, every read, and every removal is an event. So you can see what the memory held, what a model was shown, and what was removed, when, and why.",
+          "There are four kinds of event: a message (one turn of a conversation), a document (text that someone brought), a recall (a search, with the items it returned), and a deletion (a tombstone with a required reason). A deleted item never reaches a model's context again, but it stays in the log.",
+          "The [research page](/research/audit-ready-memory) explains the design, how it is checked, and what is still open. The library is open source under the MIT license.",
         ],
-        figure: {
-          label: "Figure 1",
-          title: "Audit-first memory model",
-          caption:
-            "The project treats retained memory as inspectable infrastructure with explicit traces, not hidden application residue.",
-          points: [
-            "Inspectable retained memory records",
-            "Traceable system behavior over time",
-            "Explicit operational governance surface",
-            "Local-first visibility instead of opaque hosted state",
-          ],
-        },
       },
       {
-        id: "replay",
-        navLabel: "Replay",
-        eyebrow: "Replay",
-        title: "Deterministic replay should make past behavior reconstructable.",
+        id: "install",
+        navLabel: "Install",
+        eyebrow: "Install",
+        title: "Add it with uv.",
         body: [
-          "One of the practical problems in accountable AI systems is that teams often cannot reconstruct why the system behaved a certain way after the fact. Logs may be partial, state may be implicit, and the memory path may be impossible to replay cleanly.",
-          "This project treats deterministic replay as a first-class requirement. In the implementation, replay is a pure fold over an append-only log, so the same history always produces the same state and any earlier point can be reconstructed exactly. Every read is recorded as its own event alongside the writes, which means the log can answer what a model was shown rather than only what was stored.",
+          "It is on PyPI as `audit-ready-memory` and needs Python 3.11 or newer. The database is embedded, so there is no server to run.",
+          "~~~bash\nuv add audit-ready-memory\n~~~",
+          "That installs release 0.0.2, from 14 August 2026. The main branch has more that is not released yet: the memory stored as a graph, keep times that searches obey, and read-only Cypher queries. To use the main branch, the demo, or the tests, work from a clone:",
+          "~~~bash\ngit clone https://github.com/humemai/audit-ready-memory\ncd audit-ready-memory\nuv sync\n~~~",
+          "The main branch cannot open a database written by 0.0.2, and there is no migration. Versions stay below 0.1.0 on purpose: the API works but is not frozen, so pin an exact version if you depend on it.",
         ],
-        figure: {
-          label: "Figure 2",
-          title: "Replay path",
-          caption:
-            "The same retained memory history should support investigation, reconstruction, and verification of past system behavior.",
-          points: [
-            "Recorded memory events",
-            "Deterministic reconstruction path",
-            "Inspection of system decisions",
-            "Verification beyond best-effort logging",
-          ],
-        },
       },
       {
-        id: "deletion",
-        navLabel: "Deletion",
-        eyebrow: "Deletion",
-        title: "Deletion must be explicit, meaningful, and operationally real.",
+        id: "example",
+        navLabel: "Example",
+        eyebrow: "Example",
+        title: "Write, search, delete, replay.",
         body: [
-          "Public-interest deployments cannot treat deletion as a weak promise while memory is spread across hidden stores, opaque agent state, or hard-to-audit infrastructure. If a system claims to remember, it also has to support explicit deletion and verifiable removal workflows.",
-          "Audit-Ready Memory therefore pairs traceability with deletion. Deleting appends a tombstone that names its targets and requires a reason, and deleted content is excluded from every read path, so it cannot re-enter a model's context. The removal is itself part of the record, which is what makes it possible to show that something was taken out and why. The documentation states plainly where this stops: content is hidden from reads but retained in the log, so hard erasure needs a deployment-level strategy.",
+          example,
+          "That prints `[0, 1]`, then `[1]`, then `3 anna asked to remove her phone number`, then `5 events`. The first search finds both messages. After the deletion, the search no longer returns Anna's message, and the replay names the tombstone that removed it (event 3) with its reason. Both searches are in the log too, so it holds five events. The database engine also prints its own log lines.",
+          `\`memory.events()\` reads the whole history, by kind, conversation, or \`seq\` range, and \`memory.replay(up_to_seq=n)\` rebuilds the state as it stood after event \`n\`. On the main branch, \`memory.expire()\` records what has passed its keep time, and \`memory.query()\` runs read-only Cypher, for example to find every read that used one item. [The API reference](${auditReadyMemoryBlob("docs/reference/api.md")}) lists every call.`,
         ],
-        figure: {
-          label: "Figure 3",
-          title: "Retention and removal controls",
-          caption:
-            "Accountable memory systems need explicit lifecycle controls, not just richer storage surfaces.",
-          points: [
-            "Retention that can be inspected",
-            "Deletion workflows that can be triggered",
-            "Reviewable lifecycle controls",
-            "Operational governance over memory state",
-          ],
-        },
       },
       {
-        id: "public-interest",
-        navLabel: "Public interest",
-        eyebrow: "Public interest",
-        title: "Build accountable memory infrastructure for civic and public-interest use.",
+        id: "demo",
+        navLabel: "Demo",
+        eyebrow: "Demo",
+        title: "A demo app to try it.",
         body: [
-          "The project is aimed at civic-tech teams, NGOs, researchers, and public-interest pilots that need more sovereign and explainable AI behavior. By keeping the memory layer local-first and openly documented, the work becomes reusable infrastructure rather than a closed operational dependency.",
-          "We built it as its own project because auditability, replay, and deletion are the core of the design.",
+          "A Streamlit app shows a small group that chats with each other and with an AI assistant, and shares documents, on top of the memory. You can then check what the assistant was shown and what was removed and why, and move a replay slider back in time. It comes with two made-up examples to load.",
+          `It runs from a clone, and [the demo guide](${auditReadyMemoryBlob("docs/guide/demo.md")}) gives the command. Without an OpenRouter key it still runs: browsing, the audit log, replay, and deletion all work, and only the AI chat is off. With a key, the memory stays on your machine, but the text it recalls for the chat is sent to OpenRouter.`,
         ],
-        figure: {
-          label: "Figure 4",
-          title: "Deployment orientation",
-          caption:
-            "The project is oriented toward accountable deployments where governance matters as much as capability.",
-          points: [
-            "Civic-tech and NGO deployments",
-            "Research and public-interest pilots",
-            "Local-first inspectable infrastructure",
-            "Reusable building block for trustworthy AI memory",
-          ],
-        },
+      },
+      {
+        id: "status",
+        navLabel: "Status",
+        eyebrow: "Status",
+        title: "Released, on the main branch, and not yet.",
+        body: [
+          "**Released.** 0.0.2 on PyPI, from 14 August 2026: the append-only log, replay, tombstone deletion, keyword search, and an optional assistant.",
+          `**Main branch.** The graph, keep times, read-only Cypher, and a benchmark set with a documented input and output. Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
+          "**Tested.** GitHub Actions runs the tests, the benchmark set, and the examples on Python 3.11 and 3.14 for every push and pull request.",
+          `**Limits.** A deletion hides an item from every read but does not erase it from disk. Search matches words only. One process writes at a time. There is no encryption on disk, and the log is not tamper-evident. [The limitations](${auditReadyMemoryBlob("docs/guide/limitations.md")}) say more.`,
+        ],
       },
     ],
   },
-  featuredPage: {
-    problemHeading: "AI memory needs audit trails, replay, and deletion.",
-    solutionHeading: "Building local-first memory infrastructure for accountable AI.",
-    acknowledgementsHeading: "Public-interest support from SIDN Fund.",
-  },
   summary:
-    "A public-interest project building local-first, inspectable memory infrastructure for AI systems that need audit trails, deterministic replay, and explicit deletion.",
+    "A Python library that keeps an AI agent's memory as a local log of events you can read, replay, and delete from. It comes with a demo app.",
   image: {
     src: "/images/projects/project-audit-ready-memory.png",
-    alt: "Illustration for Audit-Ready Memory",
+    alt: "Illustration of six rounded blocks in two rows, joined in order by one rose line that ends in a rose dot, standing for a memory kept as a log of events in order.",
   },
   funding: "Funded by SIDN Fund",
   sponsor: {
@@ -116,12 +113,8 @@ export const auditReadyMemory: Project = {
     logoSrc: "/partners/sidn-fund-wordmark.png",
     logoAlt: "SIDN Fund wordmark",
   },
-  problem:
-    "Many AI systems still handle memory in opaque model state or hosted tooling that was not designed for public-interest accountability. That makes it difficult to inspect what the system retained, understand why it behaved a certain way, replay past decisions, or carry out meaningful deletion when the deployment context requires governance rather than vague trust.",
-  solution:
-    "Audit-Ready Memory treats memory as infrastructure. It stores memory as an append-only log of time-stamped events in an embedded local database, rebuilds any past state by replaying that log, records reads as well as writes so you can see what a model was actually shown, and handles deletion as an explicit tombstone carrying a reason. An open-source Python library and a working demo are available now, with benchmarks and a versioned release in progress.",
-  impact:
-    "The project is aimed at civic-tech teams, NGOs, researchers, and public-interest pilots that need more sovereign and explainable AI behavior. By keeping the memory layer local-first and openly documented, it creates a reusable building block for trustworthy AI infrastructure and makes auditability something teams can implement directly rather than outsource.",
+  problem: "",
+  solution: "",
   acknowledgements: {
     text: "Audit-Ready Memory is funded by",
     link: {
@@ -132,19 +125,9 @@ export const auditReadyMemory: Project = {
       "as a public-interest effort to make AI memory infrastructure more inspectable, accountable, and practical to govern.",
   },
   links: [
-    {
-      label: "SIDN Fund project",
-      href: sidnProjectUrl,
-    },
-    {
-      label: "View GitHub",
-      href: "https://github.com/humemai/audit-ready-memory",
-    },
-    {
-      label: "Documentation",
-      href: "https://docs.humem.ai/audit-ready-memory/latest/",
-    },
-    { label: "Contact", href: "/contact" },
-    { label: "HumemAI GitHub", href: "https://github.com/humemai" },
+    { label: "Docs", href: auditReadyMemoryDocsUrl },
+    { label: "Audit-Ready Memory repository", href: auditReadyMemoryRepoUrl },
+    { label: "PyPI", href: "https://pypi.org/project/audit-ready-memory/" },
+    { label: "Audit-Ready Memory research page", href: "/research/audit-ready-memory" },
   ],
 };

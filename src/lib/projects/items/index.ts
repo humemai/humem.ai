@@ -3,6 +3,7 @@ export { arcadeDbPython } from "./arcadedb-python";
 export { arcadeDbPythonSoftware } from "./arcadedb-python-software";
 export { arcadeDbSoftware } from "./arcadedb-software";
 export { auditReadyMemory } from "./audit-ready-memory";
+export { auditReadyMemoryResearch } from "./audit-ready-memory-research";
 export { coLearning } from "./co-learning";
 export { dbbench } from "./dbbench";
 export { explicitMemory } from "./explicit-memory";

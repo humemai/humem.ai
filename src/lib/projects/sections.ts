@@ -16,6 +16,7 @@ export const projectSections = {
   "audit-ready-memory": "software",
   humemdb: "research",
   tiervec: "research",
+  "audit-ready-memory-research": "research",
   arcadedb: "research",
   mmdbbench: "research",
   "arcadedb-python": "research",
@@ -28,13 +29,15 @@ export const projectSections = {
 } as const satisfies Record<string, Section>;
 
 // A project is known by its id (the key above); the URL uses the id unless it is listed here. ArcadeDB, ArcadeDB in
-// Python, tiervec, and HumemDB each have a page in both sections, so the Software pages keep their own ids and take the
-// same URL slugs in their own section.
+// Python, tiervec, HumemDB, and Audit-Ready Memory each have a page in both sections, so the second page of each keeps
+// its own id and takes the same URL slug in its own section. Audit-Ready Memory had its software page first, so there the
+// research page carries the suffix.
 const pathSlugs: Record<string, string> = {
   "arcadedb-software": "arcadedb",
   "arcadedb-python-software": "arcadedb-python",
   "tiervec-software": "tiervec",
   "humemdb-software": "humemdb",
+  "audit-ready-memory-research": "audit-ready-memory",
 };
 
 export function projectPathSlug(id: string): string {
