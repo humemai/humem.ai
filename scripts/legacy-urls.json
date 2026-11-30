@@ -51,11 +51,7 @@
     },
     {
       "from": "/projects/humemdb",
-      "to": "/software"
-    },
-    {
-      "from": "/software/humemdb",
-      "to": "/software"
+      "to": "/research/humemdb"
     },
     {
       "from": "/projects/human-like-memory-systems",

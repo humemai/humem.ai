@@ -11,9 +11,13 @@ import {
   dbbench,
   explicitMemory,
   humanLikeMemorySystems,
+  humemdb,
+  humemdbSoftware,
   kgMemoryTransfer,
   roomkgBaselines,
   roomkgMetaPolicies,
+  tiervec,
+  tiervecSoftware,
 } from "./items";
 
 const allProjects: Project[] = [
@@ -26,9 +30,13 @@ const allProjects: Project[] = [
   dbbench,
   explicitMemory,
   humanLikeMemorySystems,
+  humemdb,
+  humemdbSoftware,
   kgMemoryTransfer,
   roomkgBaselines,
   roomkgMetaPolicies,
+  tiervec,
+  tiervecSoftware,
 ];
 
 // A project with no section is a bug, not a default: it would have no URL.

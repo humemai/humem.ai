@@ -1,0 +1,140 @@
+import type { Project } from "../types";
+import { tiervecBlob, tiervecDocsUrl, tiervecRepoUrl, tiervecTree } from "../shared";
+
+// The research page of tiervec: the question, the design, what was measured, and what is open. How to install and use
+// it is on the software page (tiervec-software.ts). Every figure here comes from docs/EVIDENCE.md, docs/SCREEN-IDEAS.md
+// and docs/CREDIBILITY-2026-11-30.md in humemai/tiervec, which print them from the result files under results/.
+const evidence = tiervecBlob("docs/EVIDENCE.md");
+const screens = tiervecBlob("docs/SCREEN-IDEAS.md");
+const screen = (anchor: string) => `${screens}#${anchor}`;
+
+export const tiervec: Project = {
+  slug: "tiervec",
+  title: "tiervec",
+  editorialPage: {
+    layout: "editorial",
+    linksHeading: "Code and docs.",
+    sections: [
+      {
+        id: "question",
+        navLabel: "Question",
+        eyebrow: "Question",
+        title: "A vector index for a memory that keeps changing.",
+        body: [
+          "An AI agent that remembers stores what it learns as vectors: lists of numbers that put similar texts close together. To recall something, it looks for the stored vectors nearest to a question. A vector index is the structure that makes that search fast.",
+          "Most vector indexes are built for large collections that change slowly, such as the documents behind a search engine. An agent's memory looks different. There are many small collections, one per user or task. Writes, deletes, and updates arrive in a steady stream. A search must see a write at once, because the agent may ask about what it has just stored.",
+          "tiervec asks what a vector index for that workload should look like when it runs inside a database engine, in the same process. It is a Java library, and the first engine it is meant for is [ArcadeDB](/research/arcadedb). It is not wired into any engine yet.",
+        ],
+      },
+      {
+        id: "approach",
+        navLabel: "Approach",
+        eyebrow: "Approach",
+        title: "An exact tail, sealed segments, and a plain scan for small collections.",
+        body: [
+          "New vectors go into a small buffer, the tail. A search scans the tail exactly, so the next search finds a write without waiting for an index to be built.",
+          "When the tail is full, its vectors are sealed into a segment: a graph index (HNSW, the usual graph design for vector search) that never changes again. Segments are merged in the background and swapped in at once, so a search never waits for a merge.",
+          "Below a size threshold no graph is built at all, and every search is an exact scan. For a small collection, a scan is exact and needs no graph to build or keep up. Each collection gets its own index.",
+          "A delete or an update leaves a marker with a version, which also covers an id that the database reuses after a delete. The database stays the source of truth: the index can rebuild everything it holds from the database's rows, so transactions and recovery stay with the database.",
+        ],
+      },
+      {
+        id: "measured",
+        navLabel: "Measured",
+        eyebrow: "Measured",
+        title: "Recall at 100,000 and about 1,000,000 vectors.",
+        body: [
+          "Recall@10 is the share of the true ten nearest vectors that a search returns. The published runs measure recall only. Each setting was built once, on low-power or efficiency cores of a laptop, in runs that were not timed studies, so they say nothing about speed.",
+          {
+            type: "paperTable",
+            caption: "Recall@10 at the default search setting (ef 100), one build each. The real set has 999,000 vectors in its large size.",
+            columns: ["Data", "100,000 vectors", "About 1,000,000 vectors"],
+            rows: [
+              ["Real embeddings: DBpedia texts with OpenAI embeddings, cut to 768 dimensions, 1,000 queries", "0.9943", "0.9763"],
+              ["Generated clustered data, 768 dimensions", "1.0000", "0.5830"],
+            ],
+          },
+          "On the real embeddings, recall fell by 0.0180 from the small size to the large one. The bar written before the runs allowed 0.03, so this run shows no drop with size. On the generated data, recall fell to 0.5830. A larger build there (`M` 32 and `efConstruction` 400) brought it back to 0.8385, and one rebuilt segment in place of the merges did not. On that data, that points at the build settings, not at the merges.",
+          `The result files are in [results/106/real](${tiervecTree("results/106/real")}) and [results/106/synthetic](${tiervecTree("results/106/synthetic")}). The [evidence page](${evidence}) prints its tables from them, with the commit, the command, and what each study does not claim.`,
+          `A second study asked whether a merge that inserts into the largest segment can replace a full rebuild. At 100,000 rows of the real set, with one search thread and 10 generations of writes, it missed the bound on search latency in both cells with deletes, so the rebuild stays the default ([results/16](${tiervecTree("results/16")})).`,
+        ],
+      },
+      {
+        id: "screens",
+        navLabel: "Screens",
+        eyebrow: "Screens",
+        title: "Twenty-two ideas, each with a bar written before it ran.",
+        body: [
+          "Before an idea goes into the library, it runs on a screen: short runs on GitHub Actions over small collections, most of them generated, with writes, deletes, and updates mixed in, and three seeds each. A screen counts recall and work (distance computations and bytes held), not time. The bar of each idea is written down before its first run. An idea that fails stays on the list with its numbers, so it is not tried twice.",
+          {
+            type: "paperTable",
+            caption: "Every idea on the screen so far. Passed and failed are against the bar written before the run.",
+            columns: ["Idea", "What it tried", "Result"],
+            // The cells take bold and plain text only (paperCell in editorial-sections.tsx), so the links to each result
+            // are in the paragraph under the table.
+            rows: [
+              ["S1", "One graph updated in place, with the pruning setting alpha at 1.2", "failed: lower recall under churn"],
+              ["S2", "A merge that inserts into the largest segment instead of rebuilding", "failed: the recall bar was missed with one seed of three"],
+              ["S3", "Smaller memory chunks for a small graph", "passed; not merged"],
+              ["S4", "alpha above 1 in two passes, as in DiskANN's code", "passed; in the library"],
+              ["S5", "Repair of rows with few neighbours, after Lucene", "failed: no recall gain"],
+              ["S6", "One graph kept through 15 turnovers of its rows, against a rebuild", "failed: thousands of rows became unreachable"],
+              ["S7", "A filtered walk that scores only allowed rows (ACORN, as in Lucene)", "failed"],
+              ["S8", "The adaptive filtered walk of NaviX", "failed"],
+              ["S9", "The long churn of S6 with the two-pass alpha of S4", "failed: rows became unreachable"],
+              ["S10", "A search beam for each segment, sized by its rows", "failed: lower recall"],
+              ["S11", "One shared beam over all segments, after Lucene", "failed: lower recall"],
+              ["S12", "A spanning tree that keeps every row reachable", "failed: no row was lost, but the recall bar was missed"],
+              ["S13", "A plan for each filtered query, picked from two samples of the filter", "failed: the cost bar was missed"],
+              ["S14", "Compact codes in memory, full vectors left in the files on disk", "passed; the settings exist, not yet recommended"],
+              ["S15", "An exact scan when a filtered walk runs past its budget, as Lucene does", "passed; in the library"],
+              ["S16", "The filtered walks of S7 and S8 again, after S15", "failed: the recall bar was missed"],
+              ["S17", "The long churn with alpha and the repair of S5 together", "failed: rows became unreachable"],
+              ["S18", "Filtered searches across clusters over the long churn (a measurement)", "failed: far below the recall of a rebuild"],
+              ["S19", "Filtered search over a range of allowed shares on real embeddings (a measurement)", "met its recall bound; no change to the library"],
+              ["S20", "One bit per dimension, in the way of RaBitQ, with an exact rerank", "passed; no time measured"],
+              ["S21", "As S20, with a rerank bounded by the error of the estimate", "passed; no time measured"],
+              ["S22", "One extra random link per row, to keep clusters connected", "failed: the cost bar was missed"],
+            ],
+          },
+          `Each idea's source, bar, and numbers are in [the list of ideas](${screens}), which links the results of each one: for example [S4](${screen("s4-results")}) and [S15](${screen("s15-results")}), the two that changed the library.`,
+          "Six passed, S19 met its bound, and fifteen failed. Many of the failures (S1, S5, S6, S9, S12, S17, S18, and S22) are about one graph that is updated in place through many writes. In the long runs (S6, S9, and S17) such a graph lost the links between clusters, until thousands of rows could no longer be reached. The default tier never changes a graph after it is sealed: a merge rebuilds it from the live rows.",
+          `A separate comparison asked whether one graph updated in place beats the segments ([the results](${screen("segments-against-one-graph-results")})). The challengers were tiervec's own graph, JVector, and Lucene, three seeds each, under a rule written before the runs. On the two collection shapes that the rule judges, none of them beat the segments: each either lost recall or did more work per write. This is a screen on generated data, with no timing.`,
+          `The result files of every cited run are kept in the repository, with [an index](${tiervecBlob("results/screen/index.md")}), because GitHub deletes the files of a run after 90 days.`,
+        ],
+      },
+      {
+        id: "open",
+        navLabel: "Open questions",
+        eyebrow: "Open questions",
+        title: "What is not known yet.",
+        body: [
+          `**How large is an agent's memory?** The design assumes that a memory per user holds hundreds to a few thousand vectors. That assumption rests on three benchmark datasets that their authors built or edited (Mem0's evaluation, LoCoMo, and LongMemEval). No source read so far measures a memory in real use. The exact path and one index per collection depend on it, so it is the first assumption to confirm ([the credibility check](${tiervecBlob("docs/CREDIBILITY-2026-11-30.md")})).`,
+          "**Speed.** No run so far was a timed study, and nothing is measured at 10,000,000 vectors.",
+          "**Writers at scale.** Concurrent readers and writers are tested at small sizes only.",
+          `**Is it the best index for agent memory?** That is not shown. The benchmark that would settle it is [defined](${tiervecBlob("docs/AGENT-MEMORY-BENCHMARK.md")}) and not built yet.`,
+          "**Inside an engine.** No database engine runs tiervec yet.",
+        ],
+      },
+      {
+        id: "papers",
+        navLabel: "Papers",
+        eyebrow: "Papers",
+        title: "A software paper and a preprint, planned.",
+        body: [
+          "Two papers are planned. One is a short software paper for the Journal of Open Source Software (JOSS). The other is a systems and measurement paper, posted on arXiv when the JOSS paper is submitted. JOSS takes a submission only after the repository has been public for six months, so neither comes before that. Nothing is submitted yet.",
+          "How to install and use the library is on the [tiervec software page](/software/tiervec).",
+        ],
+      },
+    ],
+  },
+  summary:
+    "A study of vector search for agent memory, where vectors change all the time. Every idea tried is listed with its bar and its result, failures included.",
+  problem: "",
+  solution: "",
+  links: [
+    { label: "tiervec repository", href: tiervecRepoUrl },
+    { label: "Docs", href: tiervecDocsUrl },
+    { label: "tiervec software page", href: "/software/tiervec" },
+  ],
+};

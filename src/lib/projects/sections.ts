@@ -11,10 +11,14 @@ export type Section = "software" | "research";
 export const projectSections = {
   "arcadedb-software": "software",
   "arcadedb-python-software": "software",
+  "tiervec-software": "software",
   "audit-ready-memory": "software",
+  "humemdb-software": "software",
   arcadedb: "research",
   mmdbbench: "research",
   "arcadedb-python": "research",
+  tiervec: "research",
+  humemdb: "research",
   "roomkg-meta-policies": "research",
   "kg-memory-transfer": "research",
   "roomkg-baselines": "research",
@@ -23,10 +27,15 @@ export const projectSections = {
   "human-like-memory-systems": "research",
 } as const satisfies Record<string, Section>;
 
-// A project is known by its id (the key above); the URL uses the id unless it is listed here. ArcadeDB and ArcadeDB in
-// Python each have a page in both sections, so the Software pages keep their own ids and take the same URL slugs in
-// their own section.
-const pathSlugs: Record<string, string> = { "arcadedb-software": "arcadedb", "arcadedb-python-software": "arcadedb-python" };
+// A project is known by its id (the key above); the URL uses the id unless it is listed here. ArcadeDB, ArcadeDB in
+// Python, tiervec, and HumemDB each have a page in both sections, so the Software pages keep their own ids and take the
+// same URL slugs in their own section.
+const pathSlugs: Record<string, string> = {
+  "arcadedb-software": "arcadedb",
+  "arcadedb-python-software": "arcadedb-python",
+  "tiervec-software": "tiervec",
+  "humemdb-software": "humemdb",
+};
 
 export function projectPathSlug(id: string): string {
   return pathSlugs[id] ?? id;
