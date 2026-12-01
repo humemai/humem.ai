@@ -62,7 +62,7 @@ export const auditReadyMemoryResearch: Project = {
         eyebrow: "Tested",
         title: "What is built, and how it is checked.",
         body: [
-          `The library, its tests, three examples, and the demo are in [the repository](${auditReadyMemoryRepoUrl}). Release 0.0.2, from 14 August 2026, is on PyPI. The main branch adds the graph, enforced keep times, and read-only Cypher queries, and is not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
+          `The library, its tests, three examples, and the demo are in [the repository](${auditReadyMemoryRepoUrl}). The last release, 0.0.2, is from 14 August 2026; its PyPI project is now archived, and later releases are not published there. The main branch adds the graph, enforced keep times, and read-only Cypher queries, and is not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
           `[The memory model](${memoryModel}) writes down seven rules, for example that the log is append-only and that deleted content cannot be reached by any read. The code enforces them and the tests assert them.`,
           `A benchmark set checks the rules on a documented input with a documented output ([the benchmarks guide](${benchmarks})). The input is 300 operations on a made-up neighbourhood log, generated from a fixed seed, with no personal data.`,
           {

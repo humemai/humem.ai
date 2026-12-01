@@ -58,11 +58,11 @@ export const auditReadyMemory: Project = {
         eyebrow: "Install",
         title: "Add it with uv.",
         body: [
-          "It is on PyPI as `audit-ready-memory` and needs Python 3.11 or newer. The database is embedded, so there is no server to run.",
-          "~~~bash\nuv add audit-ready-memory\n~~~",
-          "That installs release 0.0.2, from 14 August 2026. The main branch has more that is not released yet: the memory stored as a graph, keep times that searches obey, and read-only Cypher queries. To use the main branch, the demo, or the tests, work from a clone:",
+          "It needs Python 3.11 or newer. The database is embedded, so there is no server to run. It is no longer published to PyPI: the project there is archived and holds only 0.0.2, from 14 August 2026. Add it from the repository:",
+          "~~~bash\nuv add git+https://github.com/humemai/audit-ready-memory\n~~~",
+          "That adds the main branch, which has more than 0.0.2: the memory stored as a graph, keep times that searches obey, and read-only Cypher queries. To run the demo or the tests, work from a clone:",
           "~~~bash\ngit clone https://github.com/humemai/audit-ready-memory\ncd audit-ready-memory\nuv sync\n~~~",
-          "The main branch cannot open a database written by 0.0.2, and there is no migration. Versions stay below 0.1.0 on purpose: the API works but is not frozen, so pin an exact version if you depend on it.",
+          "The main branch cannot open a database written by 0.0.2, and there is no migration. The API works but is not frozen, so pin a commit with `--rev` if you depend on it.",
         ],
       },
       {
@@ -92,8 +92,8 @@ export const auditReadyMemory: Project = {
         eyebrow: "Status",
         title: "Released, on the main branch, and not yet.",
         body: [
-          "**Released.** 0.0.2 on PyPI, from 14 August 2026: the append-only log, replay, tombstone deletion, keyword search, and an optional assistant.",
-          `**Main branch.** The graph, keep times, read-only Cypher, and a benchmark set with a documented input and output, timed on one machine against limits set beforehand ([the results](/research/audit-ready-memory#measured)). Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
+          "**Released.** 0.0.2, from 14 August 2026: the append-only log, replay, tombstone deletion, keyword search, and an optional assistant. Its PyPI project is now archived, and later releases are not published there.",
+          `**Main branch.** The graph, keep times, read-only Cypher, a benchmark set with a documented input and output, timed on one machine against limits set beforehand ([the results](/research/audit-ready-memory#measured)), and [a hosting guide](${auditReadyMemoryBlob("docs/guide/hosting.md")}) for running the demo on a server. Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
           "**Tested.** GitHub Actions runs the tests, the benchmark set, and the examples on Python 3.11 and 3.14 for every push and pull request.",
           `**Limits.** A deletion hides an item from every read but does not erase it from disk. Search matches words only. One process writes at a time. There is no encryption on disk, and the log is not tamper-evident. [The limitations](${auditReadyMemoryBlob("docs/guide/limitations.md")}) say more.`,
         ],
@@ -127,7 +127,6 @@ export const auditReadyMemory: Project = {
   links: [
     { label: "Docs", href: auditReadyMemoryDocsUrl },
     { label: "Audit-Ready Memory repository", href: auditReadyMemoryRepoUrl },
-    { label: "PyPI", href: "https://pypi.org/project/audit-ready-memory/" },
     { label: "Audit-Ready Memory research page", href: "/research/audit-ready-memory" },
   ],
 };
