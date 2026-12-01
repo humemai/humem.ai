@@ -130,8 +130,8 @@ export const dbbench: Project = {
   solution: "",
   impact: "",
   links: [
-    { label: "Documentation", href: dbbenchDocsUrl },
     { label: "GitHub", href: dbbenchRepoUrl },
+    { label: "Documentation", href: dbbenchDocsUrl },
     { label: "Report a wrong setting", href: dbbenchIssuesUrl },
   ],
 };

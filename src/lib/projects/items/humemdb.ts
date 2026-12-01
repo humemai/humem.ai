@@ -101,7 +101,7 @@ export const humemdb: Project = {
   solution: "",
   links: [
     { label: "HumemDB repository", href: humemdbRepoUrl },
-    { label: "State of the research", href: humemdbBlob("docs/README.md") },
+    { label: "Read research notes", href: humemdbBlob("docs/README.md") },
     { label: "HumemDB software page", href: "/software/humemdb" },
   ],
 };

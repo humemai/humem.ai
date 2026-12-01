@@ -62,11 +62,11 @@ export const arcadeDb: Project = {
   impact:
     "The engine and the Python package are developed together. The cross-engine benchmarks, with recall reported next to latency and every comparator pinned by image digest, live in MMDBBench (/research/mmdbbench). Findings from the benchmarks are filed and contributed upstream, so the benchmarks improve the engine as well as measure it.",
   // The hero renders the first two as buttons, so those two have to represent
-  // both halves of the work rather than sending everyone to the Python side.
+  // both halves of the work: the engine repository, then the Python docs.
   links: [
-    { label: "Python package", href: arcadeDbRepoUrl },
     { label: "ArcadeDB engine", href: arcadeDbUpstreamRepoUrl },
-    { label: "ArcadeDB in Python", href: "/research/arcadedb-python" },
     { label: "Python docs", href: arcadeDbDocsUrl },
+    { label: "Python package", href: arcadeDbRepoUrl },
+    { label: "ArcadeDB in Python", href: "/research/arcadedb-python" },
   ],
 };

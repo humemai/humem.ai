@@ -60,8 +60,8 @@ export default function AboutPage() {
         eyebrow="Next"
         title="Explore the software and research behind the work."
         actions={[
-          { href: "/software", label: "View software" },
-          { href: "/research", label: "Read research", variant: "secondary" },
+          { href: "/software", label: "Explore the software" },
+          { href: "/research", label: "Read the research", variant: "secondary" },
           { href: githubOrgUrl, label: "View GitHub", variant: "secondary" },
         ]}
       />

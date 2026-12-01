@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
         title="Need clarification about privacy or cookies?"
         actions={[
           { href: "/contact", label: "Contact HumemAI" },
-          { href: "/news", label: "View latest news", variant: "secondary" },
+          { href: "/news", label: "Read the news", variant: "secondary" },
         ]}
       >
         <p>
