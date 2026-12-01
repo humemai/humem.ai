@@ -1,5 +1,5 @@
 import type { Project } from "../types";
-import { arcadeDbDocsUrl, arcadeDbRepoUrl, arcadeDbUpstreamRepoUrl } from "../shared";
+import { arcadeDbDocsUrl, arcadeDbEngineDocsUrl, arcadeDbRepoUrl, arcadeDbUpstreamRepoUrl } from "../shared";
 
 export const arcadeDb: Project = {
   slug: "arcadedb",
@@ -61,10 +61,11 @@ export const arcadeDb: Project = {
     "ArcadeDB puts every model on the same pages and the same write-ahead log, so a write spanning documents, edges, and vectors is one ACID transaction, and replication is correct for every model without per-model code. The Python package ships that same engine with a bundled Java runtime, so it installs with uv and runs inside your process, and can start a server from there when wire protocols or replication are needed.",
   impact:
     "The engine and the Python package are developed together. The cross-engine benchmarks, with recall reported next to latency and every comparator pinned by image digest, live in MMDBBench (/research/mmdbbench). Findings from the benchmarks are filed and contributed upstream, so the benchmarks improve the engine as well as measure it.",
-  // The hero renders the first two as buttons, so those two have to represent
-  // both halves of the work: the engine repository, then the Python docs.
+  // The hero renders the first two as buttons, and both are about the engine:
+  // its repository, then its manual. The Python docs are in the list below.
   links: [
     { label: "ArcadeDB engine", href: arcadeDbUpstreamRepoUrl },
+    { label: "ArcadeDB manual", href: arcadeDbEngineDocsUrl },
     { label: "Python docs", href: arcadeDbDocsUrl },
     { label: "Python package", href: arcadeDbRepoUrl },
     { label: "ArcadeDB in Python", href: "/research/arcadedb-python" },
