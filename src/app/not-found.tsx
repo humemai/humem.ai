@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
         <div className={styles.actions}>
           <Link className={styles.primaryAction} href="/software">
-            Browse the software
+            Explore the software
           </Link>
           <Link className={styles.secondaryAction} href="/news">
             Read the news

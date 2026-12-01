@@ -13,6 +13,7 @@ import { EditorialMediaHero } from "@/components/editorial-media-hero";
 import { EditorialSectionNav } from "@/components/editorial-section-nav";
 import { projectSections, type Section } from "@/lib/projects";
 import type { Project, ProjectEditorialBodyBlock } from "@/lib/projects/types";
+import { heroLabel } from "@/lib/projects/links";
 import styles from "./projects.module.css";
 import { domProps } from "@/lib/markdown";
 
@@ -278,7 +279,7 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
         imageAlt={project.image?.alt}
         actions={heroActionLinks.map((link, index) => ({
           href: link.href,
-          label: link.label,
+          label: heroLabel(link, project.links),
           variant: index === 0 ? "primary" : "secondary",
         }))}
         showFallbackMedia={!project.image}

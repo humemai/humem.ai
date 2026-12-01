@@ -95,10 +95,10 @@ export function CookieConsentBanner() {
         This site uses analytics only if you say yes. See the <Link href="/privacy-policy">privacy policy</Link> for details.
       </p>
       <div className={styles.actions}>
-        <button className={styles.accept} onClick={() => { writeConsent("accepted"); setIsOpen(false); }} type="button">
+        <button className={styles.choice} onClick={() => { writeConsent("accepted"); setIsOpen(false); }} type="button">
           Accept analytics
         </button>
-        <button className={styles.decline} onClick={() => { writeConsent("declined"); setIsOpen(false); }} type="button">
+        <button className={styles.choice} onClick={() => { writeConsent("declined"); setIsOpen(false); }} type="button">
           Decline
         </button>
       </div>

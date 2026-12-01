@@ -29,8 +29,11 @@
   margin-top: 0.9rem;
 }
 
-.accept,
-.decline {
+/* Accept and Decline share one style, neither primary: refusing is as easy and as prominent as accepting
+   (humemai/design-system, README, "Buttons and links"). */
+.choice {
+  composes: buttonBase from "./action-button.module.css";
+  composes: buttonSecondary from "./action-button.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -38,16 +41,6 @@
   padding: 0.65rem 1rem;
   font: inherit;
   cursor: pointer;
-}
-
-.accept {
-  composes: buttonBase from "./action-button.module.css";
-  composes: buttonPrimary from "./action-button.module.css";
-}
-
-.decline {
-  composes: buttonBase from "./action-button.module.css";
-  composes: buttonSecondary from "./action-button.module.css";
 }
 
 .settings {

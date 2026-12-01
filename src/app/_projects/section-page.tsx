@@ -56,7 +56,7 @@ export function SectionPage({ section }: { section: Section }) {
         imageSrc={copy.heroImage}
         imageAlt={copy.heroImageAlt}
         actions={[
-          { href: githubOrgUrl, label: "View HumemAI on GitHub" },
+          { href: githubOrgUrl, label: "View GitHub" },
           { href: "/contact", label: "Contact HumemAI", variant: "secondary" },
         ]}
       />
@@ -73,7 +73,7 @@ export function SectionPage({ section }: { section: Section }) {
         eyebrow="Contribute"
         title={copy.ctaTitle}
         actions={[
-          { href: githubOrgUrl, label: "View HumemAI on GitHub" },
+          { href: githubOrgUrl, label: "View GitHub" },
           { href: "/contact", label: "Contact HumemAI", variant: "secondary" },
         ]}
       >

@@ -130,9 +130,9 @@ export const arcadeDbSoftware: Project = {
   problem: "",
   solution: "",
   links: [
-    { label: "ArcadeDB website", href: "https://arcadedb.com/" },
     { label: "Docs", href: arcadeDbEngineDocsUrl },
     { label: "ArcadeDB engine", href: arcadeDbUpstreamRepoUrl },
+    { label: "ArcadeDB website", href: "https://arcadedb.com/" },
     { label: "ArcadeDB in Python software page", href: "/software/arcadedb-python" },
   ],
 };
