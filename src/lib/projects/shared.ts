@@ -26,4 +26,5 @@ export const tiervecBlob = (path: string) => `${tiervecRepoUrl}/blob/main/${path
 export const tiervecTree = (path: string) => `${tiervecRepoUrl}/tree/main/${path}`;
 
 export const humemdbRepoUrl = "https://github.com/humemai/humemdb";
+export const humemdbDocsUrl = "https://docs.humem.ai/humemdb/";
 export const humemdbBlob = (path: string) => `${humemdbRepoUrl}/blob/main/${path}`;
