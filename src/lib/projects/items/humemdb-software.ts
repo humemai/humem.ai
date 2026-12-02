@@ -18,7 +18,7 @@ export const humemdbSoftware: Project = {
         title: "Not released yet.",
         body: [
           "HumemDB is an embedded database for agent memory. One file, two languages (SQL and Cypher), and two engines: SQLite runs transactions, DuckDB runs analytics, and HumemDB routes each query to the right one. Keyword and vector search are built in.",
-          "There is no release and no package yet. A Rust crate and a Python binding can be built from source, and they run SQL, Cypher reads, and keyword and vector search over one SQLite file, in shared transactions. Cypher writes and DuckDB are not built. The documentation says what works and what is refused. This page fills in with the first release that can be installed.",
+          "There is no release and no package yet. A Rust crate and a Python binding can be built from source, and they run SQL, Cypher reads and writes over mapped tables, and keyword and vector search over one SQLite file, in shared transactions. DuckDB is not built. The documentation says what works and what is refused. This page fills in with the first release that can be installed.",
           "Until then, the question, the plan, and the findings are on the [HumemDB research page](/research/humemdb), and the work happens in the [repository](https://github.com/humemai/humemdb).",
         ],
       },
