@@ -3,6 +3,7 @@ name: precheck
 # The slow checks of `npm run precheck` (scripts/precheck.mjs): lint, the production build, the redirect ledger, the sitemap,
 # and every page on the six test devices in docs/design/test-devices.md. Vercel only builds the site, so without this a
 # cropped image, a broken image or a bad redirect is found after it is live.
+# It runs on a pull request, after each merge to main, and once a day (02:37 UTC), so a change outside the repository is seen within a day (#199).
 on:
   pull_request:
     paths:
@@ -14,11 +15,24 @@ on:
       - "next.config.ts"
       - "docs/design/test-devices.md"
       - ".github/workflows/precheck.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "docs/design/test-devices.md"
+      - ".github/workflows/precheck.yml"
+  schedule:
+    - cron: "37 2 * * *"
   workflow_dispatch:
 
 concurrency:
   group: precheck-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -56,3 +70,31 @@ jobs:
         run: uvx --from "playwright==${PLAYWRIGHT_VERSION}" playwright install --with-deps chromium
 
       - run: npm run precheck
+
+  # A failed run on main or on the schedule opens one issue per workflow (or comments on the open one), so a failure nobody was watching
+  # for is seen. It posts nothing else and uses no key: the token of the run, issues: write on this job only.
+  report-failure:
+    name: open or comment on the failure issue
+    needs: [precheck]
+    if: ${{ failure() && github.event_name != 'pull_request' && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "slow CI: ${{ github.workflow }} failed"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WHAT: ${{ github.event_name }} on ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          number=$(gh issue list --state open --limit 100 --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again ($WHAT): $RUN_URL"
+          else
+            gh issue create --title "$TITLE" --label bug --body "The workflow failed ($WHAT): $RUN_URL. This issue is opened by the workflow itself and stays the one issue for it while it is open."
+          fi
