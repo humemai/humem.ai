@@ -3,6 +3,7 @@ name: precheck
 # The slow checks of `npm run precheck` (scripts/precheck.mjs): lint, the production build, the redirect ledger, the sitemap,
 # and every page on the six test devices in docs/design/test-devices.md. Vercel only builds the site, so without this a
 # cropped image, a broken image or a bad redirect is found after it is live.
+# It runs on a pull request, after each merge to main, and once a day (02:37 UTC), so a change outside the repository is seen within a day (#199).
 on:
   pull_request:
     paths:
@@ -14,11 +15,24 @@ on:
       - "next.config.ts"
       - "docs/design/test-devices.md"
       - ".github/workflows/precheck.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "docs/design/test-devices.md"
+      - ".github/workflows/precheck.yml"
+  schedule:
+    - cron: "37 2 * * *"
   workflow_dispatch:
 
 concurrency:
   group: precheck-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
