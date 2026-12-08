@@ -154,6 +154,23 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
       );
     }
 
+    if (block.type === "details") {
+      return (
+        <details key={`${sectionId}-${index}`} className={styles.benchmarkBuilds}>
+          <summary>{block.summary}</summary>
+          {block.body.map((inner, innerIndex) => renderEditorialBodyBlock(sectionId, inner, innerIndex))}
+        </details>
+      );
+    }
+
+    if (block.type === "notRun") {
+      return (
+        <p key={`${sectionId}-${index}`} className={styles.pendingTable}>
+          {block.text}
+        </p>
+      );
+    }
+
     if (block.type === "benchmarkStatus") {
       return <EditorialStatus key={`${sectionId}-${index}`} status={dataset.status} />;
     }
@@ -229,6 +246,7 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
           columns={table.columns}
           entries={entries}
           conditions={table.conditions}
+          gaps={table.gaps}
           caption={block.caption}
           showDigests={block.showDigests}
           withheldScales={table.withheld_scales}

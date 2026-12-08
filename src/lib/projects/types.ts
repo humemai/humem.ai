@@ -55,6 +55,17 @@ export type ProjectEditorialBodyBlock =
   | {
       type: "skeletonNotes";
     }
+  // Text the reader opens on demand: a summary line and blocks inside a details element (MMDBBench run pages).
+  | {
+      type: "details";
+      summary: string;
+      body: ProjectEditorialBodyBlock[];
+    }
+  // A lane or table with no result in this run, said in one line in place of a table.
+  | {
+      type: "notRun";
+      text: string;
+    }
   // A table copied from a paper: the same widths and phone layout as a benchmarkTable, but its cells are given here.
   | {
       type: "paperTable";

@@ -140,6 +140,8 @@ export type BenchmarkTable = {
   source_urls?: string[];
   /** Per column: "up" (higher is better) or "down" (lower is better). */
   directions?: Record<string, string>;
+  /** Declared gaps: a cell that did not finish or cannot be expressed, with the reason. Always visible. */
+  gaps?: string[];
   entries: BenchmarkEntry[];
 };
 
@@ -231,6 +233,7 @@ export type EditorialBenchmarkTableProps = {
   columns: string[];
   entries: BenchmarkEntry[];
   conditions: string[];
+  gaps?: string[];
   caption?: string;
   showDigests?: boolean;
   withheldScales?: string[];
@@ -371,6 +374,7 @@ export function EditorialBenchmarkTable({
   columns,
   entries,
   conditions,
+  gaps = [],
   caption,
   showDigests = true,
   withheldScales = [],
@@ -399,7 +403,6 @@ export function EditorialBenchmarkTable({
       );
       return i === 0 ? [node] : [" ", node];
     });
-  const hasDirections = Boolean(directions && Object.keys(directions).length > 0);
   // The best value in each column, within one size, is bold: lowest where
   // the arrow points down, highest where it points up. Columns without a
   // direction (counts, trials) have no best. A single row in a size is not
@@ -542,9 +545,6 @@ export function EditorialBenchmarkTable({
             })}
           </tbody>
         </table>
-        {hasDirections ? (
-          <p className={styles.benchmarkDirections}>↑ higher is better, ↓ lower is better; the best value in each column, within one size, is bold</p>
-        ) : null}
       </div>
       {/* NO shared protocol sentence here. It is stated ONCE in the
           Reproducing section. Rendered per table it appeared 8 times on one
@@ -615,12 +615,22 @@ export function EditorialBenchmarkTable({
             <strong>Not shown:</strong> {withheldScales.join(", ")}. {withheldReason}
           </p>
         ) : null}
-        {conditions.length > 0 ? (
+        {gaps.length > 0 ? (
           <ul className={styles.figurePoints}>
-            {conditions.map((condition) => (
-              <li key={condition}>{condition}</li>
+            {gaps.map((gap) => (
+              <li key={gap}>{gap}</li>
             ))}
           </ul>
+        ) : null}
+        {conditions.length > 0 ? (
+          <details className={styles.benchmarkBuilds}>
+            <summary>Notes on this table</summary>
+            <ul className={styles.figurePoints}>
+              {conditions.map((condition) => (
+                <li key={condition}>{condition}</li>
+              ))}
+            </ul>
+          </details>
         ) : null}
       </figcaption>
     </figure>
