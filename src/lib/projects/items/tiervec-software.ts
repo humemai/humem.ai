@@ -58,11 +58,11 @@ export const tiervecSoftware: Project = {
         id: "status",
         navLabel: "Status",
         eyebrow: "Status",
-        title: "JVM, native image, and a Rust read pilot.",
+        title: "JVM, native image, and a Rust build in progress.",
         body: [
           "**JVM.** CI builds and tests it on JDK 21 and 25 on Linux x86-64, and runs the fast tests on Linux arm64, macOS arm64, and Windows x64.",
           "**Native image.** It builds into a GraalVM native image. Smoke tests build and run an image on four platforms and compare every answer with an exact scan. They do not cover the segment files or concurrent writers, and no image is published.",
-          `**Rust.** A pilot in Rust reads the segment files that the Java library writes, and searches them. It is not published, and its API can change at any time ([the pilot](${tiervecBlob("rust/README.md")})).`,
+          `**Rust.** A Rust build exists and today it reads the segment files that the Java library writes, and searches them. It cannot write yet. The goal is the same capabilities as the Java library, so that a database written in Rust can use tiervec the way ArcadeDB uses the Java build, with the segment file as the shared contract, checked in both directions. Bindings for C, Python, and Node are planned on top of the Rust core. None of this is published, and its API can change at any time ([what exists and what is missing](${tiervecBlob("docs/RUST-PARITY.md")})).`,
           "**Not yet.** No database engine runs it, no speed result is established, and there is no stable API before 1.0.",
         ],
       },
