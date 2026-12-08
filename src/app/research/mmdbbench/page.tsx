@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { DbbenchRunPage } from "@/app/_projects/dbbench-run-page";
 import { dbbenchRobots } from "@/lib/dbbench/config";
-import { loadDbbenchDataset } from "@/lib/dbbench/payload";
-import { dbbenchProjectWithResults } from "@/lib/dbbench/results";
+import { loadLatestDbbenchRun } from "@/lib/dbbench/runs";
 import { dbbench } from "@/lib/projects/items/dbbench";
-import { EditorialProjectPage } from "../../_projects/editorial-project-page";
 
-// The MMDBBench project page. It reads src/data/dbbench-benchmarks.json (src/lib/dbbench/payload.ts); while that file is
-// absent it publishes no result and renders its method and lanes only. Hidden (noindex) until DBBENCH_INDEXABLE is
-// flipped, which happens when the first results are published (November 2026).
-
+// The latest run of MMDBBench (humemai/mmdbbench#254). Hidden (noindex) until DBBENCH_INDEXABLE is flipped.
 export const metadata: Metadata = {
   title: "MMDBBench",
   description: dbbench.summary,
@@ -18,6 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function DbbenchPage() {
-  const dataset = loadDbbenchDataset();
-  return <EditorialProjectPage project={dbbenchProjectWithResults(dbbench, dataset)} dataset={dataset} />;
+  return <DbbenchRunPage model={loadLatestDbbenchRun()} />;
 }

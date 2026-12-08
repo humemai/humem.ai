@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { dbbenchLanes } from "./src/lib/dbbench/lanes";
+import { dbbenchLegacyLanes } from "./src/lib/dbbench/legacy-lanes";
 import { projectPath, projectSections } from "./src/lib/projects/sections";
 
 // A URL that has been published never breaks: a moved page ships with a permanent redirect (Next.js answers 308),
@@ -14,12 +14,11 @@ import { projectPath, projectSections } from "./src/lib/projects/sections";
 //
 // THE LANE URLS. MMDBBench had one page per lane (/research/mmdbbench/tables, /graphs, ...). On 2026-11-14 the lanes became
 // sections of /research/mmdbbench, so each lane URL, under every name the benchmark has had, answers 308 straight to its anchor
-// (/research/mmdbbench#tables). They are linked from GitHub posts, so they stay for good. They come from the lane list, so they
-// cannot drift from the sections.
+// (/research/mmdbbench#tables). They are linked from GitHub posts, so they stay for good. They come from src/lib/dbbench/legacy-lanes.ts.
 const laneRedirects = (prefix: string) =>
-  dbbenchLanes.map((lane) => ({
-    source: `${prefix}/${lane.slug}`,
-    destination: `/research/mmdbbench#${lane.slug}`,
+  Object.entries(dbbenchLegacyLanes).map(([lane, section]) => ({
+    source: `${prefix}/${lane}`,
+    destination: `/research/mmdbbench#${section}`,
     permanent: true,
   }));
 

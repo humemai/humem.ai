@@ -11,15 +11,15 @@
     },
     {
       "from": "/projects/dbbench/tables",
-      "to": "/research/mmdbbench#tables"
+      "to": "/research/mmdbbench#table-oltp"
     },
     {
       "from": "/projects/dbbench/graphs",
-      "to": "/research/mmdbbench#graphs"
+      "to": "/research/mmdbbench#graph-oltp"
     },
     {
       "from": "/projects/dbbench/vectors",
-      "to": "/research/mmdbbench#vectors"
+      "to": "/research/mmdbbench#vector"
     },
     {
       "from": "/projects/dbbench",
@@ -91,15 +91,15 @@
     },
     {
       "from": "/software/dbbench/tables",
-      "to": "/research/mmdbbench#tables"
+      "to": "/research/mmdbbench#table-oltp"
     },
     {
       "from": "/software/dbbench/graphs",
-      "to": "/research/mmdbbench#graphs"
+      "to": "/research/mmdbbench#graph-oltp"
     },
     {
       "from": "/software/dbbench/vectors",
-      "to": "/research/mmdbbench#vectors"
+      "to": "/research/mmdbbench#vector"
     },
     {
       "from": "/product",
@@ -159,15 +159,15 @@
     },
     {
       "from": "/research/mmdbbench/tables",
-      "to": "/research/mmdbbench#tables"
+      "to": "/research/mmdbbench#table-oltp"
     },
     {
       "from": "/research/mmdbbench/graphs",
-      "to": "/research/mmdbbench#graphs"
+      "to": "/research/mmdbbench#graph-oltp"
     },
     {
       "from": "/research/mmdbbench/vectors",
-      "to": "/research/mmdbbench#vectors"
+      "to": "/research/mmdbbench#vector"
     },
     {
       "from": "/research/mmdbbench/time-series",
@@ -187,15 +187,15 @@
     },
     {
       "from": "/research/dbbench/tables",
-      "to": "/research/mmdbbench#tables"
+      "to": "/research/mmdbbench#table-oltp"
     },
     {
       "from": "/research/dbbench/graphs",
-      "to": "/research/mmdbbench#graphs"
+      "to": "/research/mmdbbench#graph-oltp"
     },
     {
       "from": "/research/dbbench/vectors",
-      "to": "/research/mmdbbench#vectors"
+      "to": "/research/mmdbbench#vector"
     },
     {
       "from": "/research/dbbench/time-series",
