@@ -26,12 +26,21 @@ export function SplitMediaSection({
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{eyebrow}</p>
         <h2 className={styles.title}>{title}</h2>
-        <div data-prose data-prose-column className={styles.body}>{children}</div>
+        <div data-prose data-prose-column className={styles.body}>
+          {children}
+        </div>
       </div>
 
       <figure className={styles.figure}>
         <div className={styles.imageWrap}>
-          <Image src={imageSrc} alt={imageAlt} fill className={styles.image} quality={imageQuality} sizes={imageSizes} />
+          <Image
+            src={imageSrc}
+            alt={imageAlt}
+            fill
+            className={styles.image}
+            quality={imageQuality}
+            sizes={imageSizes}
+          />
         </div>
       </figure>
     </section>

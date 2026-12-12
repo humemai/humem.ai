@@ -55,6 +55,7 @@
 }
 
 .activeNavLink {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat .desktopItem a:hover, which is more specific */
   color: var(--foreground) !important;
 }
 
@@ -78,8 +79,7 @@
 
 .primaryCta,
 .mobilePrimaryCta {
-  composes: buttonBase from "./action-button.module.css";
-  composes: buttonPrimary from "./action-button.module.css";
+  composes: buttonBase buttonPrimary from "./action-button.module.css";
 }
 
 .mobileToggle {

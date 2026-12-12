@@ -27,12 +27,13 @@ for (const file of readdirSync(DIR).filter((name) => name.endsWith(".ts") && !SK
   const text = match[1];
   const words = text.trim().split(/\s+/).length;
   if (words < WORDS[0] || words > WORDS[1]) problems.push(`${file}: ${words} words, want ${WORDS[0]} to ${WORDS[1]}`);
-  if (text.length < CHARS[0] || text.length > CHARS[1]) problems.push(`${file}: ${text.length} characters, want ${CHARS[0]} to ${CHARS[1]}`);
+  if (text.length < CHARS[0] || text.length > CHARS[1])
+    problems.push(`${file}: ${text.length} characters, want ${CHARS[0]} to ${CHARS[1]}`);
   if (/accepted at/i.test(text)) problems.push(`${file}: names a venue; use the venue field`);
 }
 
 if (problems.length) {
-  console.error("summary: card summaries out of range (see AGENTS.md)\n  " + problems.join("\n  "));
+  console.error(`summary: card summaries out of range (see AGENTS.md)\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
 console.log("summary: ok");

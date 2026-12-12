@@ -15,8 +15,9 @@ export function SiteHeader() {
     setIsMobileMenuOpen(false);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close the menu on every route change; pathname is the trigger, not a value read here
   useEffect(() => {
-    closeMobileMenu();
+    setIsMobileMenuOpen(false);
   }, [pathname]);
 
   const isActive = (href: string) => {
@@ -83,7 +84,13 @@ export function SiteHeader() {
               </div>
             ))}
             <div className={styles.mobileActions}>
-              <a className={styles.mobilePrimaryCta} href={githubOrgUrl} target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu}>
+              <a
+                className={styles.mobilePrimaryCta}
+                href={githubOrgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={closeMobileMenu}
+              >
                 View GitHub
               </a>
             </div>

@@ -70,7 +70,7 @@ for (const file of posts) {
 if (!projects.length || !posts.length) problems.push("nothing to check: no projects or no news posts found");
 
 if (problems.length) {
-  console.error("hero buttons: the button rule is broken (see AGENTS.md)\n  " + problems.join("\n  "));
+  console.error(`hero buttons: the button rule is broken (see AGENTS.md)\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
 console.log(`hero buttons: ok (${projects.length} projects, ${posts.length} news posts)`);

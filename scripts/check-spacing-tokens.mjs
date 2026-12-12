@@ -77,7 +77,7 @@ function layoutContainers(file) {
   const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const blockRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = blockRe.exec(code)) !== null) {
+  for (m = blockRe.exec(code); m !== null; m = blockRe.exec(code)) {
     if (!/display:\s*(grid|flex)/.test(m[2])) continue;
     for (const cls of m[1].matchAll(/\.([A-Za-z][\w-]*)/g)) set.add(cls[1]);
   }
@@ -95,11 +95,17 @@ for (const file of files) {
   // column's normal flow (floats, the stacked-table card layout), where the
   // margin is doing a different job than column rhythm.
   const okLines = new Set();
-  raw.split("\n").forEach((l, i) => { if (/spacing-ok:/.test(l)) { okLines.add(i); okLines.add(i + 1); okLines.add(i + 2); } });
+  raw.split("\n").forEach((l, i) => {
+    if (/spacing-ok:/.test(l)) {
+      okLines.add(i);
+      okLines.add(i + 1);
+      okLines.add(i + 2);
+    }
+  });
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
   const blockRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = blockRe.exec(code)) !== null) {
+  for (m = blockRe.exec(code); m !== null; m = blockRe.exec(code)) {
     const selector = m[1].trim().replace(/\s+/g, " ");
     if (selector.startsWith("@") || !selector) continue;
     if (EXEMPT_TARGET.test(selector)) continue;
@@ -118,7 +124,7 @@ for (const file of files) {
       const d = decl.match(/^\s*([a-z-]+)\s*:\s*(.+)$/);
       if (!d) continue;
       const [, prop, value] = d;
-      if (/float:\s*(left|right)/.test(m[2])) break;   // out of flow
+      if (/float:\s*(left|right)/.test(m[2])) break; // out of flow
       if (!VERTICAL_MARGIN.test(prop)) continue;
       if (ZERO.has(value.trim())) continue;
       for (const part of verticalParts(prop, value)) {
@@ -155,7 +161,7 @@ for (const file of files) {
   const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const blockRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = blockRe.exec(code)) !== null) {
+  for (m = blockRe.exec(code); m !== null; m = blockRe.exec(code)) {
     const selector = m[1].trim().replace(/\s+/g, " ");
     if (selector.startsWith("@")) continue;
     for (const decl of m[2].split(";")) {
@@ -174,17 +180,27 @@ for (const file of files) {
 
 const wantUpdate = process.argv.includes("--update-baseline");
 let baseline = [];
-try { baseline = JSON.parse(readFileSync(BASELINE, "utf8")).accepted; } catch { /* first run */ }
+try {
+  baseline = JSON.parse(readFileSync(BASELINE, "utf8")).accepted;
+} catch {
+  /* first run */
+}
 
 if (wantUpdate) {
-  writeFileSync(BASELINE, JSON.stringify({
-    note: "Literal vertical spacing values that predate the token scale. New " +
-          "ones fail the build; these are recorded so the debt is visible and " +
-          "countable rather than growing. Drive the count down deliberately.",
-    recorded: "2026-08-14",
-    count: literals.size,
-    accepted: [...literals].sort(),
-  }, null, 2) + "\n");
+  const baseline = JSON.stringify(
+    {
+      note:
+        "Literal vertical spacing values that predate the token scale. New " +
+        "ones fail the build; these are recorded so the debt is visible and " +
+        "countable rather than growing. Drive the count down deliberately.",
+      recorded: "2026-08-14",
+      count: literals.size,
+      accepted: [...literals].sort(),
+    },
+    null,
+    2,
+  );
+  writeFileSync(BASELINE, `${baseline}\n`);
   console.log(`spacing: baseline written, ${literals.size} accepted literal(s)`);
   process.exit(0);
 }

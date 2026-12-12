@@ -45,13 +45,11 @@
 }
 
 .primaryAction {
-  composes: buttonBase from "../components/action-button.module.css";
-  composes: buttonPrimary from "../components/action-button.module.css";
+  composes: buttonBase buttonPrimary from "../components/action-button.module.css";
 }
 
 .secondaryAction {
-  composes: buttonBase from "../components/action-button.module.css";
-  composes: buttonSecondary from "../components/action-button.module.css";
+  composes: buttonBase buttonSecondary from "../components/action-button.module.css";
 }
 
 @media (min-width: 720px) {

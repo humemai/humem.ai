@@ -30,7 +30,13 @@ export function NewsIndexSection({ posts }: NewsIndexSectionProps) {
             {post.image ? (
               <Link className={styles.articleMediaLink} href={`/news/${post.slug}`}>
                 <div className={styles.articleImageWrap}>
-                  <Image src={post.image} alt={post.title} fill className={styles.articleImage} sizes="(min-width: 1024px) 38vw, 100vw" />
+                  <Image
+                    src={post.image}
+                    alt={post.title}
+                    fill
+                    className={styles.articleImage}
+                    sizes="(min-width: 1024px) 38vw, 100vw"
+                  />
                 </div>
               </Link>
             ) : null}
@@ -41,7 +47,8 @@ export function NewsIndexSection({ posts }: NewsIndexSectionProps) {
                 </Link>
               </h2>
               <p className={styles.meta}>
-                {post.author} · {new Date(post.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {post.author} ·{" "}
+                {new Date(post.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
               </p>
               <Link className={styles.action} href={`/news/${post.slug}`}>
                 Learn more

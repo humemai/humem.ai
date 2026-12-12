@@ -47,6 +47,9 @@
 
 @media (min-width: 1024px) {
   .rail {
-    grid-auto-columns: var(--rail-column-desktop, var(--rail-column-tablet, var(--rail-column-mobile, minmax(18rem, 88vw))));
+    grid-auto-columns: var(
+      --rail-column-desktop,
+      var(--rail-column-tablet, var(--rail-column-mobile, minmax(18rem, 88vw)))
+    );
   }
 }

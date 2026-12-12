@@ -8,7 +8,8 @@
   color-scheme: light;
   /* next/font self-hosts the brand faces under generated family names. */
   --hm-font-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --hm-font-text: var(--font-schibsted-grotesk), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --hm-font-text:
+    var(--font-schibsted-grotesk), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --hm-font-mono: var(--font-dm-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --site-shell-max: 1180px;
   --site-shell-gutter-mobile: 2rem;
@@ -86,11 +87,11 @@
   --foreground: var(--hm-text);
   --surface: color-mix(in srgb, var(--hm-surface) 92%, transparent);
   --surface-strong: var(--hm-surface);
-  --surface-muted: #F8F4F4;
+  --surface-muted: #f8f4f4;
   --border: rgba(28, 23, 22, 0.12);
   --border-strong: rgba(28, 23, 22, 0.2);
-  --card-surface: #FDF9F9;
-  --card-surface-hover: #F6F2F2;
+  --card-surface: #fdf9f9;
+  --card-surface-hover: #f6f2f2;
   --card-media-gradient:
     radial-gradient(circle at 18% 18%, rgba(232, 142, 139, 0.3), transparent 28%),
     radial-gradient(circle at 82% 22%, rgba(182, 59, 57, 0.34), transparent 30%),
@@ -181,7 +182,6 @@
   margin-block-start: 0;
 }
 
-
 /* Tablets and unfolded foldables: between the two-column breakpoint and desktop,
    the aside's 30rem max starves the lead column. At a 776px viewport the tracks
    resolved to 169px against 480px, wrapping section headings to seven lines.
@@ -216,15 +216,15 @@ html {
     color-scheme: dark;
     --surface: rgba(21, 17, 17, 0.92);
     --surface-strong: #151111;
-    --surface-muted: #1A1616;
+    --surface-muted: #1a1616;
     --border: rgba(255, 255, 255, 0.1);
     --border-strong: rgba(255, 255, 255, 0.18);
     --card-surface: #171313;
-    --card-surface-hover: #1D1919;
+    --card-surface-hover: #1d1919;
     --card-media-gradient:
       radial-gradient(circle at 18% 18%, rgba(232, 142, 139, 0.34), transparent 28%),
       radial-gradient(circle at 82% 22%, rgba(182, 59, 57, 0.3), transparent 30%),
-      linear-gradient(160deg, var(--hm-oxblood-950), #120A09);
+      linear-gradient(160deg, var(--hm-oxblood-950), #120a09);
     --shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
   }
 }

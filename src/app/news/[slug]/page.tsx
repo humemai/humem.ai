@@ -61,7 +61,11 @@ export default async function NewsPostPage({ params }: { params: Promise<Params>
           label: action.label,
           variant: action.variant,
         }))}
-        meta={<>{post.author} · {publishedAt}</>}
+        meta={
+          <>
+            {post.author} · {publishedAt}
+          </>
+        }
         imageSrc={post.image}
         imageAlt={post.title}
       />

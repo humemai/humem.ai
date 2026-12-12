@@ -37,7 +37,12 @@ function ActionLink({ href, label, variant }: HeroAction) {
   }
 
   return (
-    <a className={className} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
+    <a
+      className={className}
+      href={href}
+      target={href.startsWith("http") ? "_blank" : undefined}
+      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+    >
       {label}
     </a>
   );

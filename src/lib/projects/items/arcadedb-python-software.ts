@@ -28,9 +28,9 @@ export const arcadeDbPythonSoftware: Project = {
         body: [
           "~~~bash\nuv add arcadedb\n~~~",
           "Schema and queries are SQL, or openCypher for graphs, through `db.command` and `db.query`. That covers documents, graphs, vectors and time series, and [ArcadeDB](/software/arcadedb) shows the statements for each. A write needs a transaction. A read does not.",
-          "~~~python\nimport arcadedb\n\nwith arcadedb.create_database(\"./mydb\") as db:\n    db.command(\"sql\", \"CREATE DOCUMENT TYPE Person\")\n    db.command(\"sql\", \"CREATE PROPERTY Person.name STRING\")\n\n    with db.transaction():\n        db.command(\"sql\", \"INSERT INTO Person SET name = ?\", \"Alice\")\n\n    for record in db.query(\"sql\", \"SELECT FROM Person\"):\n        print(record.get(\"name\"))\n~~~",
+          '~~~python\nimport arcadedb\n\nwith arcadedb.create_database("./mydb") as db:\n    db.command("sql", "CREATE DOCUMENT TYPE Person")\n    db.command("sql", "CREATE PROPERTY Person.name STRING")\n\n    with db.transaction():\n        db.command("sql", "INSERT INTO Person SET name = ?", "Alice")\n\n    for record in db.query("sql", "SELECT FROM Person"):\n        print(record.get("name"))\n~~~',
           "Only one process can open an embedded database at a time. When a second process needs the data, start a server from the same package, with Studio.",
-          "~~~python\nwith arcadedb.create_server(\"./databases\", root_password=\"password123\") as server:\n    db = server.create_database(\"mydb\")\n    print(\"Studio:\", server.get_studio_url())\n~~~",
+          '~~~python\nwith arcadedb.create_server("./databases", root_password="password123") as server:\n    db = server.create_database("mydb")\n    print("Studio:", server.get_studio_url())\n~~~',
           "Your code keeps its direct access and everything else connects over HTTP. That server stops when your script does. The on-disk format is the same as the official server’s, so you can export a database from one and import it into the other.",
         ],
       },
@@ -41,9 +41,9 @@ export const arcadeDbPythonSoftware: Project = {
         title: "Vertices, edges and traversals.",
         body: [
           "The statements are SQL, run through `db.command`. You declare vertex and edge types, then connect vertices that already exist.",
-          "~~~python\nwith db.transaction():\n    db.command(\"sql\", \"CREATE VERTEX TYPE Person\")\n    db.command(\"sql\", \"CREATE EDGE TYPE Knows\")\n    db.command(\"sql\", \"INSERT INTO Person SET name = 'Alice'\")\n    db.command(\"sql\", \"INSERT INTO Person SET name = 'Bob'\")\n    db.command(\"sql\", \"\"\"\n        CREATE EDGE Knows\n        FROM (SELECT FROM Person WHERE name = 'Alice')\n        TO (SELECT FROM Person WHERE name = 'Bob')\n    \"\"\")\n~~~",
+          '~~~python\nwith db.transaction():\n    db.command("sql", "CREATE VERTEX TYPE Person")\n    db.command("sql", "CREATE EDGE TYPE Knows")\n    db.command("sql", "INSERT INTO Person SET name = \'Alice\'")\n    db.command("sql", "INSERT INTO Person SET name = \'Bob\'")\n    db.command("sql", """\n        CREATE EDGE Knows\n        FROM (SELECT FROM Person WHERE name = \'Alice\')\n        TO (SELECT FROM Person WHERE name = \'Bob\')\n    """)\n~~~',
           "You can traverse with SQL or with openCypher, as on the server.",
-          "~~~python\nresult = db.query(\"opencypher\", \"\"\"\n    MATCH (p:Person {name: $name})-[:Knows]->(friend:Person)\n    RETURN friend.name\n\"\"\", {\"name\": \"Alice\"})\n~~~",
+          '~~~python\nresult = db.query("opencypher", """\n    MATCH (p:Person {name: $name})-[:Knows]->(friend:Person)\n    RETURN friend.name\n""", {"name": "Alice"})\n~~~',
           "For a large graph, load it with `GraphBatch` instead of one statement at a time. In our measurements it loaded 50,000 vertices and about a million edges in roughly 7.5 seconds, against about 30 seconds one element at a time.",
         ],
       },
@@ -54,7 +54,7 @@ export const arcadeDbPythonSoftware: Project = {
         title: "Store embeddings and search them.",
         body: [
           "The vector statements are SQL too, run through `db.command` and `db.query`. [ArcadeDB](/software/arcadedb) explains the index and the search.",
-          "~~~python\ndb.command(\"sql\", \"CREATE VERTEX TYPE Doc\")\ndb.command(\"sql\", \"CREATE PROPERTY Doc.text STRING\")\ndb.command(\"sql\", \"CREATE PROPERTY Doc.embedding ARRAY_OF_FLOATS\")\ndb.command(\"sql\", \"\"\"\n    CREATE INDEX ON Doc (embedding)\n    LSM_VECTOR\n    METADATA {\"dimensions\": 3, \"similarity\": \"COSINE\"}\n\"\"\")\n\nrows = db.query(\n    \"sql\",\n    \"SELECT vectorNeighbors('Doc[embedding]', :vec, 2) AS res\",\n    {\"vec\": [0.9, 0.1, 0.0]},\n).to_list()\n~~~",
+          '~~~python\ndb.command("sql", "CREATE VERTEX TYPE Doc")\ndb.command("sql", "CREATE PROPERTY Doc.text STRING")\ndb.command("sql", "CREATE PROPERTY Doc.embedding ARRAY_OF_FLOATS")\ndb.command("sql", """\n    CREATE INDEX ON Doc (embedding)\n    LSM_VECTOR\n    METADATA {"dimensions": 3, "similarity": "COSINE"}\n""")\n\nrows = db.query(\n    "sql",\n    "SELECT vectorNeighbors(\'Doc[embedding]\', :vec, 2) AS res",\n    {"vec": [0.9, 0.1, 0.0]},\n).to_list()\n~~~',
         ],
       },
       {

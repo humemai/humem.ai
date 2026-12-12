@@ -23,37 +23,45 @@ export default function AboutPage() {
       />
 
       <SectionIntro eyebrow="Overview" title="Conversations and data are not the same thing.">
-          <p>
-            Agentic systems need memory structures that stay structured, inspectable, and durable over time.
-          </p>
+        <p>Agentic systems need memory structures that stay structured, inspectable, and durable over time.</p>
       </SectionIntro>
 
       <SectionIntro eyebrow="How it works" title="Open licenses and public repositories.">
-          <p>
-            Every HumemAI project is published under an open license on <a className={styles.textLink} href={githubOrgUrl} target="_blank" rel="noopener noreferrer">GitHub</a>. Anyone can run, modify, and redistribute the code.
-          </p>
+        <p>
+          Every HumemAI project is published under an open license on{" "}
+          <a className={styles.textLink} href={githubOrgUrl} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          . Anyone can run, modify, and redistribute the code.
+        </p>
       </SectionIntro>
 
       <DetailSection eyebrow="Origin" title="Where HumemAI comes from." divider bodyClassName={styles.detailLayout}>
-          <div data-prose data-prose-column className={styles.detailContent}>
-            <a className={styles.inlineImageLink} href="https://taewoon.kim/" target="_blank" rel="noopener noreferrer">
-              <div className={styles.inlineImageWrap}>
-                <Image
-                  src="/images/site/taewoon-kim.png"
-                  alt="Portrait of Taewoon Kim, who started HumemAI"
-                  fill
-                  className={styles.heroImage}
-                  sizes="(max-width: 1024px) 176px, 208px"
-                />
-              </div>
+        <div data-prose data-prose-column className={styles.detailContent}>
+          <a className={styles.inlineImageLink} href="https://taewoon.kim/" target="_blank" rel="noopener noreferrer">
+            <div className={styles.inlineImageWrap}>
+              <Image
+                src="/images/site/taewoon-kim.png"
+                alt="Portrait of Taewoon Kim, who started HumemAI"
+                fill
+                className={styles.heroImage}
+                sizes="(max-width: 1024px) 176px, 208px"
+              />
+            </div>
+          </a>
+          <p>
+            HumemAI was started by{" "}
+            <a className={styles.textLink} href="https://taewoon.kim/" target="_blank" rel="noopener noreferrer">
+              Taewoon Kim
             </a>
-            <p>
-              HumemAI was started by <a className={styles.textLink} href="https://taewoon.kim/" target="_blank" rel="noopener noreferrer">Taewoon Kim</a>, an AI researcher and engineer working on agentic memory, and is maintained together with the contributors to each project.
-            </p>
-            <p>
-              The organization grows out of research on human-like memory systems and explicit memory architectures for AI, with a practical goal: turn those ideas into software that anyone can use to build reliable agents.
-            </p>
-          </div>
+            , an AI researcher and engineer working on agentic memory, and is maintained together with the contributors
+            to each project.
+          </p>
+          <p>
+            The organization grows out of research on human-like memory systems and explicit memory architectures for
+            AI, with a practical goal: turn those ideas into software that anyone can use to build reliable agents.
+          </p>
+        </div>
       </DetailSection>
 
       <SectionCta

@@ -48,7 +48,14 @@ function joinClassNames(...values: Array<string | undefined | false>) {
   return values.filter(Boolean).join(" ");
 }
 
-export function EditorialSection({ id, eyebrow, title, children, figure, bodyVariant = "copy" }: EditorialSectionProps) {
+export function EditorialSection({
+  id,
+  eyebrow,
+  title,
+  children,
+  figure,
+  bodyVariant = "copy",
+}: EditorialSectionProps) {
   return (
     <section className={styles.section} id={id}>
       <div className={styles.lead}>
@@ -71,14 +78,27 @@ export function EditorialSection({ id, eyebrow, title, children, figure, bodyVar
   );
 }
 
-export function EditorialSectionFigure({ label, title, caption, imageSrc, imageAlt, points }: EditorialSectionFigureProps) {
+export function EditorialSectionFigure({
+  label,
+  title,
+  caption,
+  imageSrc,
+  imageAlt,
+  points,
+}: EditorialSectionFigureProps) {
   return (
     <figure className={styles.figure}>
       <p className={styles.figureLabel}>{label}</p>
       <div className={styles.figurePanel}>
         {imageSrc && imageAlt ? (
           <div className={styles.figureImageWrap}>
-            <Image src={imageSrc} alt={imageAlt} fill className={styles.figureImage} sizes="(min-width: 1024px) 34vw, 100vw" />
+            <Image
+              src={imageSrc}
+              alt={imageAlt}
+              fill
+              className={styles.figureImage}
+              sizes="(min-width: 1024px) 34vw, 100vw"
+            />
           </div>
         ) : null}
         <p className={styles.figureTitle}>{title}</p>
@@ -105,11 +125,11 @@ export function EditorialFigureGrid({ items, caption, columns = 2 }: EditorialFi
       <div className={styles.figureGridItems} style={gridStyle}>
         {items.map((item) => {
           return (
-          <div className={styles.figureGridItem} key={`${item.imageSrc}-${item.imageAlt}`}>
-            {/* Charts in editorial grids must preserve their full intrinsic aspect ratio. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.imageSrc} alt={item.imageAlt} className={styles.figureGridImage} loading="lazy" />
-          </div>
+            <div className={styles.figureGridItem} key={`${item.imageSrc}-${item.imageAlt}`}>
+              {/* Charts in editorial grids must preserve their full intrinsic aspect ratio. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.imageSrc} alt={item.imageAlt} className={styles.figureGridImage} loading="lazy" />
+            </div>
           );
         })}
       </div>
@@ -262,9 +282,9 @@ function formatStat(stat: BenchmarkStat | undefined, column?: string) {
   // A latency recorded as exactly zero is below the lane's resolution, not
   // free: SQLite's index-backed newest reading takes about 4 us and the lane
   // rounded it to 0.00 ms (2026-09-12). Say what is known.
-  if (v === 0 && column && column.endsWith(" ms")) return "<0.01";
+  if (v === 0 && column?.endsWith(" ms")) return "<0.01";
   // A rate is a count per second; its decimals mean nothing to a reader.
-  if (column && column.endsWith("/s")) {
+  if (column?.endsWith("/s")) {
     if (v >= 1e6) return `${(v / 1e6).toFixed(2)}M`;
     if (v >= 1e4) return `${Math.round(v / 1000).toLocaleString()}k`;
     return Math.round(v).toLocaleString();
@@ -331,11 +351,20 @@ function shortDigest(image: string | null) {
 /** A paper's table: **bold** marks the best value, as in the paper. */
 function paperCell(cell: string) {
   return cell.split(/(\*\*[^*]+\*\*)/).map((part, index) =>
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a split string have no identity but their position
     part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : part,
   );
 }
 
-export function EditorialPaperTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: string[][] }) {
+export function EditorialPaperTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}) {
   return (
     <figure className={styles.benchmarkTable}>
       <p className={styles.benchmarkLead}>{caption}</p>
@@ -397,7 +426,10 @@ export function EditorialBenchmarkTable({
   const headerLabel = (column: string) =>
     column.split(" ").flatMap((word, i) => {
       const node = word.includes("-") ? (
-        <span key={i} className={styles.benchmarkWord}>{word}</span>
+        // biome-ignore lint/suspicious/noArrayIndexKey: the words of a split label have no identity but their position
+        <span key={i} className={styles.benchmarkWord}>
+          {word}
+        </span>
       ) : (
         word
       );
@@ -525,7 +557,8 @@ export function EditorialBenchmarkTable({
                     {stripQualifiers(
                       entry.backend,
                       showMode ? entry.deployment : null,
-                      showPrecision ? entry.precision : null)}
+                      showPrecision ? entry.precision : null,
+                    )}
                   </th>
                   {cells(entry.metrics, true)}
                 </tr>,
@@ -658,7 +691,13 @@ export function EditorialLinkSection({ eyebrow, title, links }: EditorialLinkSec
           }
 
           return (
-            <a className={styles.linkRow} href={link.href} key={`${link.href}-${actionLabel}`} target="_blank" rel="noopener noreferrer">
+            <a
+              className={styles.linkRow}
+              href={link.href}
+              key={`${link.href}-${actionLabel}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <span>{link.content}</span>
               <span className={styles.linkAction}>{actionLabel}</span>
             </a>

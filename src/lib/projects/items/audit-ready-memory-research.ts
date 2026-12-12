@@ -41,7 +41,7 @@ export const auditReadyMemoryResearch: Project = {
           "There are four kinds of event. A message is one turn of a conversation. A document is text that someone brought. A recall is a read: it names the query and every item that entered the model's context. A deletion is a tombstone that names what it removes and why, and the reason is required.",
           "**Why reads are events.** Most memory systems log what was written. The question an audit asks is what was used. A recall event answers what the model was shown, and when.",
           "**Why nothing is rewritten.** If a deletion rewrote history, nobody could show what the system knew at an earlier point, and the deletion itself could not be shown. A lasting record of the removal is the evidence that it happened.",
-          "**Why search is simple.** Search counts the words that a query and an item share. It is deterministic and easy to explain, which suits an audit trail. It is not built to compete on retrieval, and a search for \"pumps\" does not find \"pump\".",
+          '**Why search is simple.** Search counts the words that a query and an item share. It is deterministic and easy to explain, which suits an audit trail. It is not built to compete on retrieval, and a search for "pumps" does not find "pump".',
           "On the main branch, the log is stored as a graph with three kinds of edge. `NEXT` links a message to the next one in its conversation, `RECALLED` links a read to each item it read, and `DELETED` links a tombstone to each item it removed. A read-only Cypher query can then ask, for example, which reads used one item. Replay does not use the edges.",
         ],
       },
@@ -52,7 +52,7 @@ export const auditReadyMemoryResearch: Project = {
         title: "Deletion that holds for every read, and is on record.",
         body: [
           "Deleting an item appends a tombstone. From then on the item is left out of every read: the visible state, the search, and the text sent to a model. The tombstone records when, why, and, if given, at whose request. A replay names the tombstone that removed each item.",
-          "Deletion is not erasure. The original event stays in the log and can still be fetched by its id. If the bytes must be gone from disk, [the guide on retention and deletion](" + retention + ") gives three ways that work today: keep sensitive content outside the log and store only a reference and a digest, delete the whole database folder, or write a new database from the visible events and keep the tombstones.",
+          `Deletion is not erasure. The original event stays in the log and can still be fetched by its id. If the bytes must be gone from disk, [the guide on retention and deletion](${retention}) gives three ways that work today: keep sensitive content outside the log and store only a reference and a digest, delete the whole database folder, or write a new database from the visible events and keep the tombstones.`,
           "An item can also carry a time after which it may no longer be used (`retain_until`). On the main branch, searches skip it from that moment, with no scheduled job. A call to `expire()` then writes one tombstone for everything that has expired, so the expiry shows in the log like any other deletion. Nothing schedules that call.",
         ],
       },
@@ -83,10 +83,22 @@ export const auditReadyMemoryResearch: Project = {
             caption: "The four checks. A check passes when none of its cases fails.",
             columns: ["Check", "What is checked"],
             rows: [
-              ["Consistency", "Every recall returns the expected items in order, the replayed state matches the reference, seq has no gaps, and the graph has exactly the expected edges"],
-              ["Replay", "Every past point replays to the state it had then; replaying twice, reopening the database, and rebuilding from the exported log give the same state"],
-              ["Retention", "Each sweep deletes exactly what was due, no recall ever includes expired content, unexpired content survives, and a second sweep writes nothing"],
-              ["Deletion", "Deleted content is not visible, not found by search, not recalled later, and not in the text sent to a model; the log says when and why it went; the original stays in the log"],
+              [
+                "Consistency",
+                "Every recall returns the expected items in order, the replayed state matches the reference, seq has no gaps, and the graph has exactly the expected edges",
+              ],
+              [
+                "Replay",
+                "Every past point replays to the state it had then; replaying twice, reopening the database, and rebuilding from the exported log give the same state",
+              ],
+              [
+                "Retention",
+                "Each sweep deletes exactly what was due, no recall ever includes expired content, unexpired content survives, and a second sweep writes nothing",
+              ],
+              [
+                "Deletion",
+                "Deleted content is not visible, not found by search, not recalled later, and not in the text sent to a model; the log says when and why it went; the original stays in the log",
+              ],
             ],
           },
           `The tests, the benchmark set, and the examples run on every push and pull request in GitHub Actions, on Python 3.11 and 3.14 ([the workflow](${auditReadyMemoryBlob(".github/workflows/test.yml")})).`,

@@ -52,7 +52,7 @@ console.log("\n== server");
 // Next keeps its optimized images keyed by URL, not by file content, so an image that was replaced in place keeps
 // being served from the last run. Step 4 has to see the files as they are.
 rmSync(`${DIST}/cache/images`, { recursive: true, force: true });
-const server =spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: "ignore", detached: true });
+const server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: "ignore", detached: true });
 const stop = () => {
   try {
     process.kill(-server.pid);
@@ -64,7 +64,9 @@ process.on("SIGINT", () => process.exit(130));
 let up = false;
 for (let i = 0; i < 60 && !up; i++) {
   await new Promise((resolve) => setTimeout(resolve, 500));
-  up = await fetch(BASE).then((r) => r.ok).catch(() => false);
+  up = await fetch(BASE)
+    .then((r) => r.ok)
+    .catch(() => false);
 }
 if (!up) {
   console.error("precheck: the server did not start");

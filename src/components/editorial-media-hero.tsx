@@ -41,7 +41,12 @@ function ActionLink({ href, label, variant }: HeroAction) {
   }
 
   return (
-    <a className={className} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
+    <a
+      className={className}
+      href={href}
+      target={href.startsWith("http") ? "_blank" : undefined}
+      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+    >
       {label}
     </a>
   );
@@ -67,7 +72,14 @@ export function EditorialMediaHero({
       <div className={styles.copy}>
         {context ? <div className={styles.context}>{context}</div> : null}
         <p className={styles.eyebrow}>{eyebrow}</p>
-        <h1 className={joinClassNames(styles.title, titleVariant === "feature" ? styles.titleFeature : styles.titleEditorial)}>{title}</h1>
+        <h1
+          className={joinClassNames(
+            styles.title,
+            titleVariant === "feature" ? styles.titleFeature : styles.titleEditorial,
+          )}
+        >
+          {title}
+        </h1>
         <p className={styles.intro}>{intro}</p>
         {children || actions?.length || meta ? (
           <div data-prose className={styles.supporting}>

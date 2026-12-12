@@ -19,7 +19,14 @@ function joinClassNames(...values: Array<string | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-export function HorizontalRail({ leftLabel, rightLabel, className, railClassName, action, children }: HorizontalRailProps) {
+export function HorizontalRail({
+  leftLabel,
+  rightLabel,
+  className,
+  railClassName,
+  action,
+  children,
+}: HorizontalRailProps) {
   const { containerRef: railRef, canScrollLeft, canScrollRight } = useRailOverflow<HTMLDivElement>();
   const hasOverflow = canScrollLeft || canScrollRight;
 
@@ -50,7 +57,12 @@ export function HorizontalRail({ leftLabel, rightLabel, className, railClassName
             <button aria-label={leftLabel} className={styles.control} onClick={() => scrollRail("left")} type="button">
               <DirectionalControlIcon direction="left" />
             </button>
-            <button aria-label={rightLabel} className={styles.control} onClick={() => scrollRail("right")} type="button">
+            <button
+              aria-label={rightLabel}
+              className={styles.control}
+              onClick={() => scrollRail("right")}
+              type="button"
+            >
               <DirectionalControlIcon direction="right" />
             </button>
           </div>

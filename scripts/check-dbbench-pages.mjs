@@ -21,13 +21,15 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   if (`${model.run}.json` !== file) where(`run ${model.run} does not match the file name`);
   const ids = model.sections.map((s) => s.id);
   const titles = model.sections.map((s) => s.title);
-  for (const list of [ids, titles]) for (const item of new Set(list.filter((x, i) => list.indexOf(x) !== i))) where(`duplicate ${item}`);
+  for (const list of [ids, titles])
+    for (const item of new Set(list.filter((x, i) => list.indexOf(x) !== i))) where(`duplicate ${item}`);
   const tableIds = new Set(model.dataset.tables.map((t) => t.id));
   const all = [model.banner ?? ""];
   for (const section of model.sections) {
     for (const block of section.body) {
       all.push(...texts(block));
-      if (typeof block === "object" && block.type === "benchmarkTable" && !tableIds.has(block.tableId)) where(`${section.id}: no table ${block.tableId}`);
+      if (typeof block === "object" && block.type === "benchmarkTable" && !tableIds.has(block.tableId))
+        where(`${section.id}: no table ${block.tableId}`);
     }
   }
   for (const text of all) {
@@ -37,7 +39,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
       const target = m[1];
       if (target.startsWith("#")) {
         if (!ids.includes(target.slice(1))) where(`link ${target} has no section`);
-      } else if (!target.startsWith("https://") && !target.startsWith("/")) where(`link ${target} is not https or site-relative`);
+      } else if (!target.startsWith("https://") && !target.startsWith("/"))
+        where(`link ${target} is not https or site-relative`);
     }
   }
 }

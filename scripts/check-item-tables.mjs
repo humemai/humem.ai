@@ -15,11 +15,12 @@ const problems = [];
 for (const file of readdirSync(DIR).filter((name) => name.endsWith(".ts"))) {
   const source = readFileSync(`${DIR}/${file}`, "utf8");
   // A markdown table's delimiter row, inside any string: | --- | :-: | --: |
-  if (/\|\s*:?-{3,}:?\s*\|/.test(source)) problems.push(`${file}: a markdown table; use a paperTable or benchmarkTable block`);
+  if (/\|\s*:?-{3,}:?\s*\|/.test(source))
+    problems.push(`${file}: a markdown table; use a paperTable or benchmarkTable block`);
 }
 
 if (problems.length) {
-  console.error("tables: " + problems.join("\n  "));
+  console.error(`tables: ${problems.join("\n  ")}`);
   process.exit(1);
 }
 console.log("tables: ok");
