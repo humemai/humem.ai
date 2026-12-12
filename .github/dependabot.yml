@@ -1,4 +1,5 @@
-# One grouped pull request a week per ecosystem, so a batch of releases is one review and one CI run.
+# One grouped pull request a week per ecosystem for minor and patch releases, so a batch is one review and one CI run.
+# A major release is left out of the groups, so it arrives as its own pull request and one breaking major never blocks the routine updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -11,6 +12,9 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
   # The dependencies of package.json, locked in package-lock.json.
   - package-ecosystem: npm
     directory: /
@@ -18,10 +22,17 @@ updates:
       interval: weekly
     commit-message:
       prefix: build
+    ignore:
+      # @types/node must match the Node major the site builds with (22, set in .github/workflows/precheck.yml), not the newest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
   # The hook revisions of .pre-commit-config.yaml (the frozen SHA keeps its version comment).
   - package-ecosystem: pre-commit
     directory: /
@@ -33,3 +44,6 @@ updates:
       pre-commit:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
