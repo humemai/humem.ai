@@ -96,6 +96,8 @@ export function PagedCardGrid<T>({
 
   useEffect(() => {
     const syncedPage = pageQueryParam ? readPageFromUrl() : 1;
+    // The URL is an external system that only the browser can read, so the page is synced after hydration; reading it during render would not match the server HTML.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage((previousPage) => {
       if (!pageQueryParam) {
         return Math.min(previousPage, totalPages);

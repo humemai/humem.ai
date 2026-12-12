@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "@/components/brand-logo";
@@ -10,15 +10,18 @@ import styles from "./site-header.module.css";
 export function SiteHeader() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // A route change closes the menu. React's documented way to reset state when a value changes is to adjust it during
+  // render, which needs no effect: the stored pathname is the last one seen, so Back to a page the menu was opened on
+  // finds it closed.
+  const [seenPathname, setSeenPathname] = useState(pathname);
+  if (seenPathname !== pathname) {
+    setSeenPathname(pathname);
+    setIsMobileMenuOpen(false);
+  }
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: close the menu on every route change; pathname is the trigger, not a value read here
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href === "/") {

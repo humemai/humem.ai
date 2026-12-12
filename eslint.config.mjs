@@ -1,14 +1,8 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { FlatCompat } from "@eslint/eslintrc";
+import coreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
-const eslintConfig = [...compat.extends("next/core-web-vitals", "next/typescript")];
+// Build output is not source: the default .next and the other directories next.config.ts or the scripts write (distDir,
+// .next-gate, .next-precheck).
+const eslintConfig = [{ ignores: [".next*/**"] }, ...coreWebVitals, ...nextTypescript];
 
 export default eslintConfig;
