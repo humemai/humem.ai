@@ -19,13 +19,13 @@ const loaded = new Map();
 function load(file) {
   const path = resolve(file);
   if (!loaded.has(path)) {
-    const module = { exports: {} };
-    loaded.set(path, module);
+    const loadedModule = { exports: {} };
+    loaded.set(path, loadedModule);
     const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     });
     const require = (id) => load(resolve(dirname(path), `${id}.ts`));
-    new Function("require", "module", "exports", outputText)(require, module, module.exports);
+    new Function("require", "module", "exports", outputText)(require, loadedModule, loadedModule.exports);
   }
   return loaded.get(path).exports;
 }

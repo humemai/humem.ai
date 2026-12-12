@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "@/components/brand-logo";
@@ -9,16 +9,13 @@ import styles from "./site-header.module.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // The menu is open for the page it was opened on, so a route change closes it without an effect.
+  const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null);
+  const isMobileMenuOpen = menuOpenedOn === pathname;
 
   const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
+    setMenuOpenedOn(null);
   };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: close the menu on every route change; pathname is the trigger, not a value read here
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href === "/") {
@@ -58,7 +55,7 @@ export function SiteHeader() {
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           className={styles.mobileToggle}
-          onClick={() => setIsMobileMenuOpen((open) => !open)}
+          onClick={() => setMenuOpenedOn(isMobileMenuOpen ? null : pathname)}
           type="button"
         >
           <span className={styles.hamburgerLines} aria-hidden="true">
