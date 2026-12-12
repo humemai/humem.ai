@@ -32,5 +32,8 @@
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

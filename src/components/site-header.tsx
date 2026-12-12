@@ -9,12 +9,18 @@ import styles from "./site-header.module.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  // The menu is open for the page it was opened on, so a route change closes it without an effect.
-  const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null);
-  const isMobileMenuOpen = menuOpenedOn === pathname;
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // A route change closes the menu. React's documented way to reset state when a value changes is to adjust it during
+  // render, which needs no effect: the stored pathname is the last one seen, so Back to a page the menu was opened on
+  // finds it closed.
+  const [seenPathname, setSeenPathname] = useState(pathname);
+  if (seenPathname !== pathname) {
+    setSeenPathname(pathname);
+    setIsMobileMenuOpen(false);
+  }
 
   const closeMobileMenu = () => {
-    setMenuOpenedOn(null);
+    setIsMobileMenuOpen(false);
   };
 
   const isActive = (href: string) => {
@@ -55,7 +61,7 @@ export function SiteHeader() {
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           className={styles.mobileToggle}
-          onClick={() => setMenuOpenedOn(isMobileMenuOpen ? null : pathname)}
+          onClick={() => setIsMobileMenuOpen((open) => !open)}
           type="button"
         >
           <span className={styles.hamburgerLines} aria-hidden="true">
