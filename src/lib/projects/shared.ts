@@ -1,5 +1,4 @@
-export const sidnProjectUrl =
-  "https://www.sidnfonds.nl/projecten/audit-ready-local-ai-memory-for-public-interest-use";
+export const sidnProjectUrl = "https://www.sidnfonds.nl/projecten/audit-ready-local-ai-memory-for-public-interest-use";
 
 export const auditReadyMemoryRepoUrl = "https://github.com/humemai/audit-ready-memory";
 export const auditReadyMemoryDocsUrl = "https://docs.humem.ai/audit-ready-memory/latest/";

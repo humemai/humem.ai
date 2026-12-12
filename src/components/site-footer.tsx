@@ -13,9 +13,8 @@ export function SiteFooter() {
             <BrandLockup className={styles.brandLockup} />
           </div>
           <p className={styles.copy}>
-            An open source organization building persistent, explainable memory for
-            agentic AI systems across conversations, documents, tables, graphs, and
-            connected data.
+            An open source organization building persistent, explainable memory for agentic AI systems across
+            conversations, documents, tables, graphs, and connected data.
           </p>
           <a className={styles.contactEmail} href="mailto:info@humem.ai">
             info@humem.ai

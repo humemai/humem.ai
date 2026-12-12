@@ -33,18 +33,24 @@ const dbbenchRedirects = [
 // Every page of the old /projects section, generated from the section map so the redirects cannot drift from the
 // pages. The MMDBBench lane URLs moved with their project.
 const projectsRedirects = [
-  ...Object.keys(projectSections).filter((slug) => slug !== "arcadedb-software").map((slug) => ({
-    source: `/projects/${slug}`,
-    destination: projectPath(slug),
-    permanent: true,
-  })),
+  ...Object.keys(projectSections)
+    .filter((slug) => slug !== "arcadedb-software")
+    .map((slug) => ({
+      source: `/projects/${slug}`,
+      destination: projectPath(slug),
+      permanent: true,
+    })),
   { source: "/projects/dbbench", destination: "/research/mmdbbench", permanent: true },
   ...laneRedirects("/projects/dbbench"),
   // The benchmark was on /software for a day. It is a page you read and cite, so it lives in Research.
   { source: "/software/dbbench", destination: "/research/mmdbbench", permanent: true },
   ...laneRedirects("/software/dbbench"),
   // Slugs retired before the sections existed. Each points straight at the final page.
-  { source: "/projects/arcadedb-embedded-python", destination: projectPath("arcadedb-python-software"), permanent: true },
+  {
+    source: "/projects/arcadedb-embedded-python",
+    destination: projectPath("arcadedb-python-software"),
+    permanent: true,
+  },
   { source: "/projects/multi-model-databases", destination: projectPath("arcadedb"), permanent: true },
   // The Software page was published for a day as ArcadeDB for Python.
   // The Machines With Human-Like Memory overview page was removed: the papers are listed on /research.
@@ -79,7 +85,11 @@ const nextConfig: NextConfig = {
       // page that replaced it.
       { source: "/blog/posts/2022-04-04-first-paper", destination: "/news/human-like-memory-systems", permanent: true },
       { source: "/blog/posts/2024-10-24-youtube", destination: "/news/youtube", permanent: true },
-      { source: "/blog/posts/2026-01-28-arcadedb-embedded-python-bindings", destination: "/news/arcadedb-embedded-python-bindings", permanent: true },
+      {
+        source: "/blog/posts/2026-01-28-arcadedb-embedded-python-bindings",
+        destination: "/news/arcadedb-embedded-python-bindings",
+        permanent: true,
+      },
       { source: "/blog/:path*", destination: "/news", permanent: true },
       { source: "/blog.html", destination: "/news", permanent: true },
       { source: "/2024-03-01-design-humemai", destination: "/news", permanent: true },

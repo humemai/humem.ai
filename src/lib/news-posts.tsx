@@ -56,12 +56,15 @@ function coerceResources(value: unknown): NewsPostResource[] {
       return [];
     }
 
-    return [{
-      label,
-      href,
-      actionLabel: coerceOptionalString(resource.actionLabel),
-      variant: resource.variant === "secondary" ? "secondary" : resource.variant === "primary" ? "primary" : undefined,
-    }];
+    return [
+      {
+        label,
+        href,
+        actionLabel: coerceOptionalString(resource.actionLabel),
+        variant:
+          resource.variant === "secondary" ? "secondary" : resource.variant === "primary" ? "primary" : undefined,
+      },
+    ];
   });
 }
 

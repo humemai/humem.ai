@@ -12,7 +12,11 @@
   box-shadow: var(--shadow);
   font: inherit;
   cursor: pointer;
-  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .controlGroup {
@@ -38,7 +42,10 @@
   color: var(--site-control-fg);
   font: inherit;
   cursor: pointer;
-  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
 .directionalControl:hover,

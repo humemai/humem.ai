@@ -171,7 +171,7 @@
 @media (max-width: 560px) {
   /* spacing-ok: floated out of the column flow; this margin is text
    wrap distance, not block rhythm. */
-.content :global(.inlineFounderImageWrap) {
+  .content :global(.inlineFounderImageWrap) {
     float: none;
     width: min(7rem, 100%);
     margin: 0 0 var(--site-space-base);

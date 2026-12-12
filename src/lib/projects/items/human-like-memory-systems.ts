@@ -35,7 +35,7 @@ $$
 \\mathbf{q}^{(t)} = (\\mathbf{h}, \\mathbf{r}).
 $$
 
-For example, $\\texttt{(laptop,\ at\\_location,\ desk,\ 42)}$ records a specific observation, while $\\texttt{(cat,\ at\\_location)}$ asks where the cat is. A correct answer yields a reward of $+1$ and an incorrect answer yields $0$.`,
+For example, $\\texttt{(laptop, at\\_location, desk, 42)}$ records a specific observation, while $\\texttt{(cat, at\\_location)}$ asks where the cat is. A correct answer yields a reward of $+1$ and an incorrect answer yields $0$.`,
           `The environment remains intentionally dynamic. At every step, several Bernoulli-controlled changes can happen:
 
 - with probability $p_{\\text{commonsense}}$, an object is placed in a commonsense location sourced from [ConceptNet](https://conceptnet.io/)

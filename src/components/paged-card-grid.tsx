@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { DirectionalControlIcon } from "@/components/directional-control-icon";
 import { getListingPageCount, getListingPageItems, LISTING_ITEMS_PER_PAGE } from "@/lib/listing-pagination";
 import { useRailOverflow } from "@/components/use-rail-overflow";
@@ -51,7 +51,7 @@ export function PagedCardGrid<T>({
     contentStartRef.current?.scrollIntoView({ behavior, block: "start" });
   };
 
-  const readPageFromUrl = () => {
+  const readPageFromUrl = useCallback(() => {
     if (!pageQueryParam || typeof window === "undefined") {
       return 1;
     }
@@ -64,25 +64,28 @@ export function PagedCardGrid<T>({
     }
 
     return Math.min(parsedPage, totalPages);
-  };
+  }, [pageQueryParam, totalPages]);
 
-  const writePageToUrl = (page: number, mode: "push" | "replace") => {
-    if (!pageQueryParam || typeof window === "undefined") {
-      return;
-    }
+  const writePageToUrl = useCallback(
+    (page: number, mode: "push" | "replace") => {
+      if (!pageQueryParam || typeof window === "undefined") {
+        return;
+      }
 
-    const url = new URL(window.location.href);
+      const url = new URL(window.location.href);
 
-    if (page <= 1) {
-      url.searchParams.delete(pageQueryParam);
-    } else {
-      url.searchParams.set(pageQueryParam, String(page));
-    }
+      if (page <= 1) {
+        url.searchParams.delete(pageQueryParam);
+      } else {
+        url.searchParams.set(pageQueryParam, String(page));
+      }
 
-    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
-    const historyState = window.history.state ?? null;
-    window.history[mode === "push" ? "pushState" : "replaceState"](historyState, "", nextUrl);
-  };
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      const historyState = window.history.state ?? null;
+      window.history[mode === "push" ? "pushState" : "replaceState"](historyState, "", nextUrl);
+    },
+    [pageQueryParam],
+  );
 
   const goToPage = (page: number, historyMode: "push" | "replace" = "push") => {
     const nextPage = Math.min(Math.max(page, 1), totalPages);
@@ -114,7 +117,7 @@ export function PagedCardGrid<T>({
         window.removeEventListener("popstate", handlePopState);
       };
     }
-  }, [pageQueryParam, totalPages]);
+  }, [pageQueryParam, totalPages, readPageFromUrl, writePageToUrl]);
 
   const scrollRail = (direction: "left" | "right") => {
     const rail = containerRef.current;
@@ -139,7 +142,12 @@ export function PagedCardGrid<T>({
           <button aria-label={leftLabel} className={controlClassName} onClick={() => scrollRail("left")} type="button">
             <DirectionalControlIcon direction="left" />
           </button>
-          <button aria-label={rightLabel} className={controlClassName} onClick={() => scrollRail("right")} type="button">
+          <button
+            aria-label={rightLabel}
+            className={controlClassName}
+            onClick={() => scrollRail("right")}
+            type="button"
+          >
             <DirectionalControlIcon direction="right" />
           </button>
         </div>
@@ -175,12 +183,7 @@ export function PagedCardGrid<T>({
               }
 
               return (
-                <button
-                  className={paginationPageClassName}
-                  key={page}
-                  onClick={() => goToPage(page)}
-                  type="button"
-                >
+                <button className={paginationPageClassName} key={page} onClick={() => goToPage(page)} type="button">
                   {page}
                 </button>
               );

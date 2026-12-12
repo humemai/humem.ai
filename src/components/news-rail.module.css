@@ -12,7 +12,9 @@
   background: var(--card-surface);
   border-radius: var(--card-radius);
   scroll-snap-align: start;
-  transition: background-color var(--card-transition), transform var(--card-transition);
+  transition:
+    background-color var(--card-transition),
+    transform var(--card-transition);
 }
 
 .card:hover,

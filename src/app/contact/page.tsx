@@ -20,12 +20,17 @@ export default function ContactPage() {
       />
 
       <SectionIntro eyebrow="Overview" title="Get in touch.">
-          <p>
-            Questions about the software, research, collaborations, or contributing are all welcome. For bugs and feature requests, an issue on the relevant GitHub repository is the fastest route.
-          </p>
-          <p>
-            For everything else, email <a className={styles.textLink} href="mailto:info@humem.ai">info@humem.ai</a> with a short note about what you are looking for.
-          </p>
+        <p>
+          Questions about the software, research, collaborations, or contributing are all welcome. For bugs and feature
+          requests, an issue on the relevant GitHub repository is the fastest route.
+        </p>
+        <p>
+          For everything else, email{" "}
+          <a className={styles.textLink} href="mailto:info@humem.ai">
+            info@humem.ai
+          </a>{" "}
+          with a short note about what you are looking for.
+        </p>
       </SectionIntro>
     </main>
   );

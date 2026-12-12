@@ -8,7 +8,17 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import type { ReactNode } from "react";
 import type { BenchmarkDataset } from "@/components/editorial-sections";
-import { EditorialBenchmarkTable, EditorialPaperTable, EditorialConditions, EditorialFigureGrid, EditorialLinkSection, EditorialSection, EditorialSectionFigure, EditorialSkeletonNotes, EditorialStatus } from "@/components/editorial-sections";
+import {
+  EditorialBenchmarkTable,
+  EditorialPaperTable,
+  EditorialConditions,
+  EditorialFigureGrid,
+  EditorialLinkSection,
+  EditorialSection,
+  EditorialSectionFigure,
+  EditorialSkeletonNotes,
+  EditorialStatus,
+} from "@/components/editorial-sections";
 import { EditorialMediaHero } from "@/components/editorial-media-hero";
 import { EditorialSectionNav } from "@/components/editorial-section-nav";
 import { projectSections, type Section } from "@/lib/projects";
@@ -43,12 +53,7 @@ export function buildAcknowledgements(project: Project): ReactNode {
     )
   ) : null;
   const sponsorBadge = project.sponsor ? (
-    <a
-      className={styles.detailSponsor}
-      href={project.sponsor.href}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a className={styles.detailSponsor} href={project.sponsor.href} target="_blank" rel="noopener noreferrer">
       <Image
         src={project.sponsor.logoSrc}
         alt={project.sponsor.logoAlt}
@@ -88,7 +93,13 @@ const NO_RESULTS: BenchmarkDataset = {
   tables: [],
 };
 
-export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, section, eyebrow }: EditorialProjectPageProps) {
+export function EditorialProjectPage({
+  project,
+  dataset = NO_RESULTS,
+  banner,
+  section,
+  eyebrow,
+}: EditorialProjectPageProps) {
   const projectSection: Section = section ?? (projectSections as Record<string, Section>)[project.slug] ?? "research";
   const sectionLabel = projectSection === "software" ? "Software" : "Research";
   const projectContext = (
@@ -198,7 +209,14 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
     }
 
     if (block.type === "paperTable") {
-      return <EditorialPaperTable key={`${sectionId}-${index}`} caption={block.caption} columns={block.columns} rows={block.rows} />;
+      return (
+        <EditorialPaperTable
+          key={`${sectionId}-${index}`}
+          caption={block.caption}
+          columns={block.columns}
+          rows={block.rows}
+        />
+      );
     }
 
     if (block.type === "skeletonNotes") {
@@ -230,9 +248,7 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
         return null;
       }
 
-      const entries = block.scale
-        ? table.entries.filter((entry) => entry.scale === block.scale)
-        : table.entries;
+      const entries = block.scale ? table.entries.filter((entry) => entry.scale === block.scale) : table.entries;
 
       if (entries.length === 0) {
         return null;
@@ -269,16 +285,18 @@ export function EditorialProjectPage({ project, dataset = NO_RESULTS, banner, se
       key={section.id}
       eyebrow={section.eyebrow}
       title={section.title}
-      figure={section.figure ? (
-        <EditorialSectionFigure
-          label={section.figure.label}
-          title={section.figure.title}
-          caption={section.figure.caption}
-          imageSrc={section.figure.image?.src}
-          imageAlt={section.figure.image?.alt}
-          points={section.figure.points}
-        />
-      ) : undefined}
+      figure={
+        section.figure ? (
+          <EditorialSectionFigure
+            label={section.figure.label}
+            title={section.figure.title}
+            caption={section.figure.caption}
+            imageSrc={section.figure.image?.src}
+            imageAlt={section.figure.image?.alt}
+            points={section.figure.points}
+          />
+        ) : undefined
+      }
     >
       {section.body.map((block, index) => renderEditorialBodyBlock(section.id, block, index))}
     </EditorialSection>

@@ -633,7 +633,7 @@ table.benchmarkGrid {
 
   /* spacing-ok: the stacked card layout tables collapse into on a phone;
    these rows are cards, not blocks in the prose column. */
-.benchmarkGrid tr {
+  .benchmarkGrid tr {
     border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
     border-radius: 0.5rem;
     padding: 0.6rem 0.75rem;

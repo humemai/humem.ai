@@ -1,6 +1,7 @@
 // MMDBBench: the benchmark as its own project, rendered at /research/mmdbbench (the latest run) and /research/mmdbbench/<YY.MM> (one
 // run as published). The sections of the page come from the run's page model (src/lib/dbbench/runs.ts, src/data/dbbench/), built by
 // humemai/mmdbbench; this file holds only what is the project's own: its card text, its image and its links.
+
 import type { Project } from "../types";
 import { dbbenchDocsUrl, dbbenchIssuesUrl, dbbenchRepoUrl } from "../shared";
 

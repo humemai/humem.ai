@@ -21,7 +21,8 @@ export const roomkgBaselines: Project = {
           {
             type: "figureGrid",
             columns: 2,
-            caption: "Bird's-eye schematic of the hidden state at step 99 alongside the same hidden state expressed as an RDF knowledge graph.",
+            caption:
+              "Bird's-eye schematic of the hidden state at step 99 alongside the same hidden state expressed as an RDF knowledge graph.",
             items: [
               {
                 label: "Bird's-eye view",

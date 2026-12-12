@@ -77,13 +77,17 @@ export function getSectionEntries(section: Section): SectionEntry[] {
   const own = projects
     .filter((project) => projectSections[project.slug as keyof typeof projectSections] === section)
     .map((project) => ({ project, summary: project.summary, href: projectPath(project.slug) }));
-  const crossListed = projects
-    .filter((project) => project.crossListing?.section === section)
-    .map((project) => ({
-      project,
-      summary: project.crossListing!.summary,
-      href: `${projectPath(project.slug)}${project.crossListing!.anchor ? `#${project.crossListing!.anchor}` : ""}`,
-    }));
+  const crossListed = projects.flatMap((project) => {
+    const cross = project.crossListing;
+    if (cross?.section !== section) return [];
+    return [
+      {
+        project,
+        summary: cross.summary,
+        href: `${projectPath(project.slug)}${cross.anchor ? `#${cross.anchor}` : ""}`,
+      },
+    ];
+  });
   return [...own, ...crossListed];
 }
 

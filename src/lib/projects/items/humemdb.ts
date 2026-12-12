@@ -54,9 +54,18 @@ export const humemdb: Project = {
             caption: "What the compiler does on each check.",
             columns: ["Check", "Result"],
             rows: [
-              ["409 conformance cases, against the answers of Neo4j 2026.10.2 on the same graphs", "334 same answer, 24 same error, 51 refused with a named fix, 0 wrong"],
-              ["344 statements that write, against Neo4j's answers on the same graphs", "146 same answer, 29 same error, 169 refused with a named fix, 0 wrong"],
-              ["1,384 scenarios of the openCypher test suite (TCK) that tables can hold", "815 passed, 569 refused with a named fix, 0 failed"],
+              [
+                "409 conformance cases, against the answers of Neo4j 2026.10.2 on the same graphs",
+                "334 same answer, 24 same error, 51 refused with a named fix, 0 wrong",
+              ],
+              [
+                "344 statements that write, against Neo4j's answers on the same graphs",
+                "146 same answer, 29 same error, 169 refused with a named fix, 0 wrong",
+              ],
+              [
+                "1,384 scenarios of the openCypher test suite (TCK) that tables can hold",
+                "815 passed, 569 refused with a named fix, 0 failed",
+              ],
             ],
           },
           `The conformance cases are agent memory statements that the first subset runs, the cases of the engines A/B below with more written by hand, search, and schema commands ([the tests](${humemdbBlob("crates/humemdb-conformance/README.md")})). The openCypher suite has 3,880 scenarios, and 1,689 of them test the first subset. Of those, 305 have a graph that a table per label set cannot hold, and the other 1,384 are judged against the suite's own expected results.`,
