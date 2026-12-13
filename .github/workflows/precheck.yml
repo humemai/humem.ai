@@ -43,7 +43,7 @@ env:
 
 jobs:
   precheck:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04 # Playwright 1.55.0 has no Chromium for 26.04; moves with the Playwright update (#221)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
