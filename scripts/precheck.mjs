@@ -23,7 +23,7 @@
  * ~/.cache/ms-playwright/chromium-1248 (docs/design/test-devices.md).
  * ------------------------------------------------------------------------- */
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 
 const PORT = 3199;
 const BASE = `http://localhost:${PORT}`;
@@ -43,6 +43,16 @@ function run(label, command, args) {
     process.exit(1);
   }
 }
+
+// tsconfig.json includes .next/dev/types, the route types `next dev` writes. The precheck builds into DIST, so nothing cleans them: after a
+// route is removed, a stale validator.ts still imports it and the typecheck of the build fails with TS2307. Only the precheck clears them;
+// the next `next dev` writes them again, so normal dev builds are unchanged.
+rmSync(".next/dev/types", { recursive: true, force: true });
+if (existsSync(".next/dev/types")) {
+  console.error("precheck: .next/dev/types could not be removed");
+  process.exit(1);
+}
+console.log("\n== stale dev route types: .next/dev/types cleared");
 
 run("design-system copy", "bash", ["public/brand/verify.sh"]);
 run("lint", "npm", ["run", "lint"]);
