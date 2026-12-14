@@ -1,11 +1,13 @@
-# One grouped pull request a week per ecosystem for minor and patch releases, so a batch is one review and one CI run.
+# One grouped pull request a day per ecosystem for minor and patch releases, so a batch is one review and one CI run.
 # A major release is left out of the groups, so it arrives as its own pull request and one breaking major never blocks the routine updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 2
     commit-message:
       prefix: ci
     groups:
@@ -19,7 +21,9 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 2
     commit-message:
       prefix: build
     ignore:
@@ -37,7 +41,9 @@ updates:
   - package-ecosystem: pre-commit
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 2
     commit-message:
       prefix: ci
     groups:
