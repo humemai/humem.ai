@@ -39,11 +39,11 @@ permissions:
 
 env:
   UV_VERSION: "0.13.4"
-  PLAYWRIGHT_VERSION: "1.55.0"
+  PLAYWRIGHT_VERSION: "1.66.0"
 
 jobs:
   precheck:
-    runs-on: ubuntu-24.04 # Playwright 1.55.0 has no Chromium for 26.04; moves with the Playwright update (#221)
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
