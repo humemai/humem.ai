@@ -38,3 +38,4 @@ Shares are from StatCounter, August 2026.
   string.
 - Layout is driven by viewport width, not the user agent. The string only matters for
   code or third-party scripts that sniff it.
+- The precheck renders these devices with the Chromium that ships with Playwright 1.66.0 (`chromium-1259`, Chrome for Testing 160.0.8195.19), the reference build for layout figures.

@@ -20,7 +20,7 @@
  *
  * Empty output is a failure, not a pass: every step prints what it counted.
  * Needs Chromium for step 4: set PLAYWRIGHT_CHROME, or have
- * ~/.cache/ms-playwright/chromium-1248 (docs/design/test-devices.md).
+ * ~/.cache/ms-playwright/chromium-1259 (docs/design/test-devices.md).
  * ------------------------------------------------------------------------- */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
@@ -116,7 +116,7 @@ console.log(`  ${paths.length} sitemap URLs checked`);
 console.log("\n== devices, light and dark");
 const render = spawnSync(
   "uv",
-  ["run", "--no-project", "--with", "playwright==1.55.0", "python", "scripts/precheck-render.py", BASE],
+  ["run", "--no-project", "--with", "playwright==1.66.0", "python", "scripts/precheck-render.py", BASE],
   { stdio: "inherit", env },
 );
 if (render.status !== 0) fail("the rendered check failed");
