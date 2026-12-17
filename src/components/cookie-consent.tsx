@@ -11,7 +11,7 @@ const COOKIE_CONSENT_OFFSET_VAR = "--cookie-consent-offset";
 
 type ConsentValue = "accepted" | "declined" | null;
 
-// The choice made in this page session, used when localStorage is blocked or a write fails.
+// The choice made in this page session, set only when it could not be written to localStorage (blocked, or a failed write).
 let sessionConsent: ConsentValue = null;
 
 export function readConsent(): ConsentValue {
@@ -37,11 +37,13 @@ export function readConsent(): ConsentValue {
 }
 
 function writeConsent(value: Exclude<ConsentValue, null>) {
-  sessionConsent = value;
   try {
     window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
+    // Storage took the choice and is authoritative again (another tab's change reaches this tab through it).
+    sessionConsent = null;
   } catch {
-    // The choice could not be stored: it still applies for this session through sessionConsent, and the event below still fires.
+    // The choice could not be stored: it applies for this session through sessionConsent, and the event below still fires.
+    sessionConsent = value;
   }
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: value }));
 }
