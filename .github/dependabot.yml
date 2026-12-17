@@ -26,6 +26,10 @@ updates:
       # @types/node must match the Node major the site builds with (22, set in .github/workflows/precheck.yml), not the newest.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 fails npm ci: typescript-eslint (through eslint-config-next) accepts typescript >=4.8.4 <6.1.0 up to 8.76.0 (ERESOLVE in #219).
+      # Remove this entry once a typescript-eslint release accepts TypeScript 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns:
