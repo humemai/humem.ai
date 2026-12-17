@@ -47,6 +47,44 @@ const ZERO = new Set(["0", "0px", "auto", "0 auto", "inherit", "initial", "unset
  * to the column. */
 const EXEMPT_TARGET = /\b(h1|h2|h3|h4|h5|h6|figcaption|summary|Caption|Label|Lead|Title|Eyebrow)\b/;
 
+/* A selector list split at its top-level commas only: a comma inside :is(), :where(), :not() or an attribute selector belongs to one selector. */
+function splitTopLevel(list) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of list) {
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}
+
+/* Every selector of a list that is not a heading, caption or other exempt target. */
+function eligibleSelectors(list) {
+  return splitTopLevel(list).filter((x) => !EXEMPT_TARGET.test(x));
+}
+
+{
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const cases = [
+    [eligibleSelectors(".a h2, .b p, .c span"), [".b p", ".c span"]],
+    [eligibleSelectors(".a:is(.x, .y) span, .b p"), [".a:is(.x, .y) span", ".b p"]],
+    [eligibleSelectors(".a:where(.x, .y) p"), [".a:where(.x, .y) p"]],
+    [eligibleSelectors(".a:not(.x, .y) p, .b h3"), [".a:not(.x, .y) p"]],
+  ];
+  cases.forEach(([got, want], i) => {
+    if (!same(got, want)) {
+      console.error(`spacing: self-test ${i} failed: ${JSON.stringify(got)} != ${JSON.stringify(want)}`);
+      process.exit(1);
+    }
+  });
+}
+
 function* cssFiles(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -57,8 +95,12 @@ function* cssFiles(dir) {
 
 function verticalParts(prop, value) {
   const parts = value.trim().split(/\s+(?![^(]*\))/);
-  if (prop === "margin" || prop === "margin-block") {
+  if (prop === "margin") {
     return parts.length === 1 ? [parts[0]] : [parts[0], parts[2] ?? parts[0]];
+  }
+  if (prop === "margin-block") {
+    // margin-block takes block-start then block-end, so the second value is parts[1].
+    return parts.length === 1 ? [parts[0]] : [parts[0], parts[1]];
   }
   return [parts[0]];
 }
@@ -106,30 +148,29 @@ for (const file of files) {
   const blockRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
   for (m = blockRe.exec(code); m !== null; m = blockRe.exec(code)) {
-    const selector = m[1].trim().replace(/\s+/g, " ");
-    if (selector.startsWith("@") || !selector) continue;
-    if (EXEMPT_TARGET.test(selector)) continue;
-
-    // The FIRST class must be a layout container, and the selector must reach
-    // past it: a container setting its own margin is spacing from its
-    // surroundings, which is a different question and not this one.
-    const first = selector.match(/^\.([A-Za-z][\w-]*)/);
-    if (!first || !CONTAINERS.has(first[1])) continue;
-    const rest = selector.slice(first[0].length).trim();
-    if (!rest || rest.startsWith(",")) continue;
-
+    const whole = m[1].trim().replace(/\s+/g, " ");
+    if (whole.startsWith("@") || !whole) continue;
     const line = code.slice(0, m.index).split("\n").length;
     if ([...okLines].some((l) => Math.abs(l - line) <= 3)) continue;
-    for (const decl of m[2].split(";")) {
-      const d = decl.match(/^\s*([a-z-]+)\s*:\s*(.+)$/);
-      if (!d) continue;
-      const [, prop, value] = d;
-      if (/float:\s*(left|right)/.test(m[2])) break; // out of flow
-      if (!VERTICAL_MARGIN.test(prop)) continue;
-      if (ZERO.has(value.trim())) continue;
-      for (const part of verticalParts(prop, value)) {
-        if (ZERO.has(part) || part === "0") continue;
-        findings.push({ file, line, selector, prop, value: value.trim() });
+    // A selector list is judged one selector at a time: one heading in the list must not exempt the others.
+    for (const selector of eligibleSelectors(whole)) {
+      // The FIRST class must be a layout container, and the selector must reach
+      // past it: a container setting its own margin is spacing from its
+      // surroundings, which is a different question and not this one.
+      const first = selector.match(/^\.([A-Za-z][\w-]*)/);
+      if (!first || !CONTAINERS.has(first[1])) continue;
+      if (!selector.slice(first[0].length).trim()) continue;
+      for (const decl of m[2].split(";")) {
+        const d = decl.match(/^\s*([a-z-]+)\s*:\s*(.+)$/);
+        if (!d) continue;
+        const [, prop, value] = d;
+        if (/float:\s*(left|right)/.test(m[2])) break; // out of flow
+        if (!VERTICAL_MARGIN.test(prop)) continue;
+        if (ZERO.has(value.trim())) continue;
+        for (const part of verticalParts(prop, value)) {
+          if (ZERO.has(part) || part === "0") continue;
+          findings.push({ file, line, selector, prop, value: value.trim() });
+        }
       }
     }
   }
