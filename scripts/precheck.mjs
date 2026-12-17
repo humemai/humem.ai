@@ -24,8 +24,17 @@
  * ------------------------------------------------------------------------- */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 
-const PORT = 3199;
+// A free port chosen by the OS for this run, so a server left behind by an earlier run can never be the one that answers.
+const PORT = await new Promise((resolve, reject) => {
+  const probe = createServer();
+  probe.once("error", reject);
+  probe.listen(0, "127.0.0.1", () => {
+    const { port } = probe.address();
+    probe.close(() => resolve(port));
+  });
+});
 const BASE = `http://localhost:${PORT}`;
 const DIST = ".next-precheck";
 const env = { ...process.env, NEXT_DIST_DIR: DIST };
@@ -63,6 +72,14 @@ console.log("\n== server");
 // being served from the last run. Step 4 has to see the files as they are.
 rmSync(`${DIST}/cache/images`, { recursive: true, force: true });
 const server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { env, stdio: "ignore", detached: true });
+// The child's exit before the check ends means the server we started is not the one answering.
+let serverExit = null;
+server.on("exit", (code, signal) => {
+  serverExit = `code ${code}, signal ${signal}`;
+});
+server.on("error", (err) => {
+  serverExit = String(err);
+});
 const stop = () => {
   try {
     process.kill(-server.pid);
@@ -74,15 +91,20 @@ process.on("SIGINT", () => process.exit(130));
 let up = false;
 for (let i = 0; i < 60 && !up; i++) {
   await new Promise((resolve) => setTimeout(resolve, 500));
+  if (serverExit !== null) break;
   up = await fetch(BASE)
     .then((r) => r.ok)
     .catch(() => false);
+}
+if (serverExit !== null) {
+  console.error(`precheck: next start exited (${serverExit}) before it answered`);
+  process.exit(1);
 }
 if (!up) {
   console.error("precheck: the server did not start");
   process.exit(1);
 }
-console.log(`  up on ${BASE}`);
+console.log(`  up on ${BASE} (pid ${server.pid})`);
 
 const get = (path) => fetch(BASE + path, { redirect: "manual" });
 const location = (res) => (res.headers.get("location") ?? "").replace(BASE, "");
@@ -121,6 +143,8 @@ const render = spawnSync(
 );
 if (render.status !== 0) fail("the rendered check failed");
 
+if (serverExit !== null)
+  fail(`next start exited during the checks (${serverExit}): the answers above may not be this build's`);
 stop();
 if (failures.length) {
   console.error(`\nprecheck: ${failures.length} problem(s)`);
