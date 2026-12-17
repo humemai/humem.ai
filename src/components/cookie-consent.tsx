@@ -11,17 +11,40 @@ const COOKIE_CONSENT_OFFSET_VAR = "--cookie-consent-offset";
 
 type ConsentValue = "accepted" | "declined" | null;
 
-function readConsent(): ConsentValue {
+// The choice made in this page session, set only when it could not be written to localStorage (blocked, or a failed write).
+let sessionConsent: ConsentValue = null;
+
+export function readConsent(): ConsentValue {
   if (typeof window === "undefined") {
     return null;
   }
 
-  const value = window.localStorage.getItem(COOKIE_CONSENT_KEY);
-  return value === "accepted" || value === "declined" ? value : null;
+  // The choice made in this session wins over storage. If a write of "declined" failed while storage still holds an older "accepted",
+  // storage is stale: honoring it would turn analytics on against the visitor's latest choice.
+  if (sessionConsent !== null) {
+    return sessionConsent;
+  }
+
+  try {
+    const value = window.localStorage.getItem(COOKIE_CONSENT_KEY);
+    if (value === "accepted" || value === "declined") {
+      return value;
+    }
+  } catch {
+    // Storage is blocked (site data blocked, some private modes): there is no stored choice to read.
+  }
+  return null;
 }
 
 function writeConsent(value: Exclude<ConsentValue, null>) {
-  window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
+  try {
+    window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
+    // Storage took the choice and is authoritative again (another tab's change reaches this tab through it).
+    sessionConsent = null;
+  } catch {
+    // The choice could not be stored: it applies for this session through sessionConsent, and the event below still fires.
+    sessionConsent = value;
+  }
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: value }));
 }
 
