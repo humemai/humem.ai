@@ -19,15 +19,21 @@ export function readConsent(): ConsentValue {
     return null;
   }
 
+  // The choice made in this session wins over storage. If a write of "declined" failed while storage still holds an older "accepted",
+  // storage is stale: honoring it would turn analytics on against the visitor's latest choice.
+  if (sessionConsent !== null) {
+    return sessionConsent;
+  }
+
   try {
     const value = window.localStorage.getItem(COOKIE_CONSENT_KEY);
     if (value === "accepted" || value === "declined") {
       return value;
     }
   } catch {
-    // Storage is blocked (site data blocked, some private modes): fall back to the choice made in this session.
+    // Storage is blocked (site data blocked, some private modes): there is no stored choice to read.
   }
-  return sessionConsent;
+  return null;
 }
 
 function writeConsent(value: Exclude<ConsentValue, null>) {
