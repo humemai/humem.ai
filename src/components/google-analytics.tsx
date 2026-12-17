@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_KEY } from "@/components/cookie-consent";
+import { COOKIE_CONSENT_EVENT, readConsent } from "@/components/cookie-consent";
 
 declare global {
   interface Window {
@@ -22,7 +22,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 
   useEffect(() => {
     const syncConsent = () => {
-      setHasConsent(window.localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted");
+      setHasConsent(readConsent() === "accepted");
     };
 
     syncConsent();

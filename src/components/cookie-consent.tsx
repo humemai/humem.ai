@@ -11,17 +11,32 @@ const COOKIE_CONSENT_OFFSET_VAR = "--cookie-consent-offset";
 
 type ConsentValue = "accepted" | "declined" | null;
 
-function readConsent(): ConsentValue {
+// The choice made in this page session, used when localStorage is blocked or a write fails.
+let sessionConsent: ConsentValue = null;
+
+export function readConsent(): ConsentValue {
   if (typeof window === "undefined") {
     return null;
   }
 
-  const value = window.localStorage.getItem(COOKIE_CONSENT_KEY);
-  return value === "accepted" || value === "declined" ? value : null;
+  try {
+    const value = window.localStorage.getItem(COOKIE_CONSENT_KEY);
+    if (value === "accepted" || value === "declined") {
+      return value;
+    }
+  } catch {
+    // Storage is blocked (site data blocked, some private modes): fall back to the choice made in this session.
+  }
+  return sessionConsent;
 }
 
 function writeConsent(value: Exclude<ConsentValue, null>) {
-  window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
+  sessionConsent = value;
+  try {
+    window.localStorage.setItem(COOKIE_CONSENT_KEY, value);
+  } catch {
+    // The choice could not be stored: it still applies for this session through sessionConsent, and the event below still fires.
+  }
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: value }));
 }
 
