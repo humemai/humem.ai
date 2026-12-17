@@ -141,9 +141,18 @@ export function EditorialFigureGrid({ items, caption, columns = 2 }: EditorialFi
 /**
  * A cell is a measured statistic, or, on a table derived from the other
  * tables rather than from rows (the multi-model coverage table), a short
- * text with no number behind it.
+ * text with no number behind it, or a query that timed out at its budget.
  */
-export type BenchmarkStat = { median: number; min: number; max: number; n: number; text?: string };
+export type BenchmarkStat = {
+  median: number;
+  min: number;
+  max: number;
+  n: number;
+  text?: string;
+  /** The query was killed at its time budget in most repetitions: a censored result with no latency (no median, min or max). */
+  timed_out?: boolean;
+  budget_s?: number;
+};
 
 export type BenchmarkTable = {
   id: string;
@@ -273,6 +282,8 @@ const RATIO_COLUMNS = new Set(["cost of waiting", "gain", "vs Java"]);
 
 function formatStat(stat: BenchmarkStat | undefined, column?: string) {
   if (!stat) return "—";
+  // A query that hit its budget did not finish: say so and print no number, since the time on the row is only a lower bound.
+  if (stat.timed_out) return stat.budget_s ? `timed out (${stat.budget_s} s budget)` : "timed out";
   // A derived text cell prints as written; it has no median to format.
   if (stat.text !== undefined) return stat.text;
   const v = stat.median;
