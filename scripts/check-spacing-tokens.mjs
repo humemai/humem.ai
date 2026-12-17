@@ -57,8 +57,12 @@ function* cssFiles(dir) {
 
 function verticalParts(prop, value) {
   const parts = value.trim().split(/\s+(?![^(]*\))/);
-  if (prop === "margin" || prop === "margin-block") {
+  if (prop === "margin") {
     return parts.length === 1 ? [parts[0]] : [parts[0], parts[2] ?? parts[0]];
+  }
+  if (prop === "margin-block") {
+    // margin-block takes block-start then block-end, so the second value is parts[1].
+    return parts.length === 1 ? [parts[0]] : [parts[0], parts[1]];
   }
   return [parts[0]];
 }
@@ -106,9 +110,14 @@ for (const file of files) {
   const blockRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
   for (m = blockRe.exec(code); m !== null; m = blockRe.exec(code)) {
-    const selector = m[1].trim().replace(/\s+/g, " ");
-    if (selector.startsWith("@") || !selector) continue;
-    if (EXEMPT_TARGET.test(selector)) continue;
+    const whole = m[1].trim().replace(/\s+/g, " ");
+    if (whole.startsWith("@") || !whole) continue;
+    // A selector list is judged one selector at a time: one heading in the list must not exempt the others.
+    const selector = whole
+      .split(",")
+      .map((x) => x.trim())
+      .find((x) => x && !EXEMPT_TARGET.test(x));
+    if (!selector) continue;
 
     // The FIRST class must be a layout container, and the selector must reach
     // past it: a container setting its own margin is spacing from its
