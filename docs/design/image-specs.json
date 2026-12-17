@@ -51,7 +51,7 @@
     "id": "tiervec",
     "out": "public/images/projects/project-tiervec.png",
     "aspect": "1:1",
-    "purpose": "This image will be used on the tiervec research and software pages and their cards, one image for the project as for ArcadeDB. tiervec is a Java library of vector indexes that keeps sealed segments and a small exact tail, so a new vector is found by the next search. It should communicate a few sealed blocks and one fresh item that is already in place.",
+    "purpose": "This image will be used on the tiervec research and software pages and their cards, one image for the project as for ArcadeDB. tiervec is a Rust library of vector indexes that keeps sealed segments and a small exact tail, so a new vector is found by the next search. It should communicate a few sealed blocks and one fresh item that is already in place.",
     "show": "One thick straight horizontal oxblood baseline in the lower half. Standing on it, from left to right with even gaps: three solid filled oxblood upright rounded rectangles, the first the tallest and each next one shorter; then one small open rounded-square container drawn as a thick oxblood outline, as tall as the shortest rectangle, holding one solid filled rose circle at its center. Nothing else.",
     "alt": "Illustration of three solid blocks of falling height and a small open box holding a rose circle on one baseline, standing for sealed segments and a fresh vector that the next search finds."
   },

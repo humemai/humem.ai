@@ -25,7 +25,7 @@ export const tiervec: Project = {
         body: [
           "An AI agent that remembers stores what it learns as vectors: lists of numbers that put similar texts close together. To recall something, it looks for the stored vectors nearest to a question. A vector index is the structure that makes that search fast.",
           "Most vector indexes are built for large collections that change slowly, such as the documents behind a search engine. An agent's memory looks different. There are many small collections, one per user or task. Writes, deletes, and updates arrive in a steady stream. A search must see a write at once, because the agent may ask about what it has just stored.",
-          "tiervec asks what a vector index for that workload should look like when it runs inside a database engine, in the same process. It is a Java library, and the first engine it is meant for is [ArcadeDB](/research/arcadedb). It is not wired into any engine yet.",
+          "tiervec asks what a vector index for that workload should look like when it runs inside a database engine, in the same process. It is a Rust library with a C interface, and the first engines it is meant for are [HumemDB](/research/humemdb) and [ArcadeDB](/research/arcadedb), which will call the same Rust core. It is not wired into any engine yet. The measurements on this page were made with the Java implementation that tiervec had until 2026-12-17; Rust is now the only implementation, and the results are marked as Java-era until they are repeated on it.",
         ],
       },
       {
