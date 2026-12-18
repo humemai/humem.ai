@@ -47,15 +47,38 @@ const ZERO = new Set(["0", "0px", "auto", "0 auto", "inherit", "initial", "unset
  * to the column. */
 const EXEMPT_TARGET = /\b(h1|h2|h3|h4|h5|h6|figcaption|summary|Caption|Label|Lead|Title|Eyebrow)\b/;
 
-/* A selector list split at its top-level commas only: a comma inside :is(), :where(), :not() or an attribute selector belongs to one selector. */
+/* Index of the bracket that closes the one at `open`, skipping quoted text, or -1. */
+function closingIndex(text, open) {
+  const pair = { "(": ")", "[": "]" };
+  const stack = [pair[text[open]]];
+  let quote = "";
+  for (let i = open + 1; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(" || ch === "[") stack.push(pair[ch]);
+    else if (ch === stack[stack.length - 1]) {
+      stack.pop();
+      if (stack.length === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/* A selector list split at its top-level commas only: a comma inside :is(), :where(), :not() or an attribute selector belongs to one selector, and a bracket inside a quoted attribute value is text. */
 function splitTopLevel(list) {
   const out = [];
-  let depth = 0;
   let cur = "";
-  for (const ch of list) {
-    if (ch === "(" || ch === "[") depth++;
-    else if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
-    if (ch === "," && depth === 0) {
+  for (let i = 0; i < list.length; i++) {
+    const ch = list[i];
+    if (ch === "(" || ch === "[") {
+      const end = closingIndex(list, i);
+      const stop = end === -1 ? list.length - 1 : end;
+      cur += list.slice(i, stop + 1);
+      i = stop;
+    } else if (ch === ",") {
       out.push(cur.trim());
       cur = "";
     } else cur += ch;
@@ -64,18 +87,67 @@ function splitTopLevel(list) {
   return out.filter(Boolean);
 }
 
+/* :is(a, b) and :where(a, b) stand for several selectors: expand them so each alternative is judged alone. */
+function expandMatches(selector) {
+  const m = /:(?:is|where|matches|-webkit-any|-moz-any)\(/.exec(selector);
+  if (!m) return [selector];
+  const open = m.index + m[0].length - 1;
+  const end = closingIndex(selector, open);
+  if (end === -1) return [selector];
+  const head = selector.slice(0, m.index);
+  const tail = selector.slice(end + 1);
+  return splitTopLevel(selector.slice(open + 1, end)).flatMap((alt) => expandMatches(`${head}${alt}${tail}`));
+}
+
+/* A heading named only inside :not() is excluded, not targeted. */
+function isExempt(selector) {
+  let text = selector;
+  for (let m = /:not\(/.exec(text); m; m = /:not\(/.exec(text)) {
+    const open = m.index + m[0].length - 1;
+    const end = closingIndex(text, open);
+    text = text.slice(0, m.index) + (end === -1 ? "" : text.slice(end + 1));
+  }
+  return EXEMPT_TARGET.test(text);
+}
+
 /* Every selector of a list that is not a heading, caption or other exempt target. */
 function eligibleSelectors(list) {
-  return splitTopLevel(list).filter((x) => !EXEMPT_TARGET.test(x));
+  return splitTopLevel(list)
+    .flatMap(expandMatches)
+    .filter((x) => !isExempt(x));
+}
+
+/* What follows the first class and the modifiers on the same element (`.body.compact`, `.body:hover`, `.body[data-x]`). Non-empty means the rule reaches a descendant or sibling. */
+function pastFirstCompound(selector) {
+  let i = selector.match(/^\.[A-Za-z][\w-]*/)?.[0].length ?? 0;
+  for (;;) {
+    const m = /^(?:\.[\w-]+|::?[\w-]+|\[)/.exec(selector.slice(i));
+    if (!m) break;
+    i += m[0].length;
+    if (m[0] === "[") {
+      const end = closingIndex(selector, i - 1);
+      if (end === -1) return "";
+      i = end + 1;
+    } else if (selector[i] === "(") {
+      const end = closingIndex(selector, i);
+      if (end === -1) return "";
+      i = end + 1;
+    }
+  }
+  return selector.slice(i);
 }
 
 {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cases = [
     [eligibleSelectors(".a h2, .b p, .c span"), [".b p", ".c span"]],
-    [eligibleSelectors(".a:is(.x, .y) span, .b p"), [".a:is(.x, .y) span", ".b p"]],
-    [eligibleSelectors(".a:where(.x, .y) p"), [".a:where(.x, .y) p"]],
+    [eligibleSelectors(".a:is(.x, .y) span, .b p"), [".a.x span", ".a.y span", ".b p"]],
+    [eligibleSelectors(".a:where(.x, .y) p"), [".a.x p", ".a.y p"]],
     [eligibleSelectors(".a:not(.x, .y) p, .b h3"), [".a:not(.x, .y) p"]],
+    [eligibleSelectors(".a > :is(p, h2)"), [".a > p"]],
+    [eligibleSelectors('.a[title="x(y,z"] p, .b h3'), ['.a[title="x(y,z"] p']],
+    [eligibleSelectors(".a :not(h2)"), [".a :not(h2)"]],
+    [[".body.compact", ".body:hover", '.body[data-x="a b"]', ".body.compact p", ".body > p", ".body>p", ".body :is(p, a)"].map((x) => pastFirstCompound(x).trim() !== ""), [false, false, false, true, true, true, true]],
   ];
   cases.forEach(([got, want], i) => {
     if (!same(got, want)) {
@@ -159,7 +231,7 @@ for (const file of files) {
       // surroundings, which is a different question and not this one.
       const first = selector.match(/^\.([A-Za-z][\w-]*)/);
       if (!first || !CONTAINERS.has(first[1])) continue;
-      if (!selector.slice(first[0].length).trim()) continue;
+      if (!pastFirstCompound(selector).trim()) continue;
       for (const decl of m[2].split(";")) {
         const d = decl.match(/^\s*([a-z-]+)\s*:\s*(.+)$/);
         if (!d) continue;

@@ -56,12 +56,17 @@ function run(label, command, args) {
 // tsconfig.json includes .next/dev/types, the route types `next dev` writes. The precheck builds into DIST, so nothing cleans them: after a
 // route is removed, a stale validator.ts still imports it and the typecheck of the build fails with TS2307. Only the precheck clears them;
 // the next `next dev` writes them again, so normal dev builds are unchanged.
-rmSync(".next/dev/types", { recursive: true, force: true });
-if (existsSync(".next/dev/types")) {
-  console.error("precheck: .next/dev/types could not be removed");
-  process.exit(1);
+// tsconfig.json also includes .next/types (a plain `next build`) and .next-gate/types; those belong to other builds and
+// can hold routes this build no longer has, so the same clearing applies to every type directory except the one this build writes.
+const STALE_TYPES = [".next/dev/types", ".next/types", ".next-gate/types", ".next-precheck/dev/types"];
+for (const dir of STALE_TYPES) {
+  rmSync(dir, { recursive: true, force: true });
+  if (existsSync(dir)) {
+    console.error(`precheck: ${dir} could not be removed`);
+    process.exit(1);
+  }
 }
-console.log("\n== stale dev route types: .next/dev/types cleared");
+console.log(`\n== stale route types cleared: ${STALE_TYPES.join(", ")}`);
 
 run("design-system copy", "bash", ["public/brand/verify.sh"]);
 run("lint", "npm", ["run", "lint"]);
