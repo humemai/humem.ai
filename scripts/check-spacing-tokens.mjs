@@ -87,16 +87,19 @@ function splitTopLevel(list) {
   return out.filter(Boolean);
 }
 
-/* :is(a, b) and :where(a, b) stand for several selectors: expand them so each alternative is judged alone. */
-function expandMatches(selector) {
-  const m = /:(?:is|where|matches|-webkit-any|-moz-any)\(/.exec(selector);
+/* :is(a, b) and :where(a, b) stand for several selectors: expand them so each alternative is judged alone. The alternative stays inside its own :is(), because it constrains the same element (`.body:is(section, article) > p`), it does not extend a class name. */
+function expandMatches(selector, from = 0) {
+  const m = /:(?:is|where|matches|-webkit-any|-moz-any)\(/.exec(selector.slice(from));
   if (!m) return [selector];
-  const open = m.index + m[0].length - 1;
+  const start = from + m.index;
+  const open = start + m[0].length - 1;
   const end = closingIndex(selector, open);
   if (end === -1) return [selector];
-  const head = selector.slice(0, m.index);
+  const head = selector.slice(0, start);
   const tail = selector.slice(end + 1);
-  return splitTopLevel(selector.slice(open + 1, end)).flatMap((alt) => expandMatches(`${head}${alt}${tail}`));
+  return splitTopLevel(selector.slice(open + 1, end)).flatMap((alt) =>
+    expandMatches(`${head}${m[0]}${alt})${tail}`, start + m[0].length),
+  );
 }
 
 /* A heading named only inside :not() is excluded, not targeted. */
@@ -121,7 +124,7 @@ function eligibleSelectors(list) {
 function pastFirstCompound(selector) {
   let i = selector.match(/^\.[A-Za-z][\w-]*/)?.[0].length ?? 0;
   for (;;) {
-    const m = /^(?:\.[\w-]+|::?[\w-]+|\[)/.exec(selector.slice(i));
+    const m = /^(?:[.#][\w-]+|::?[\w-]+|\[)/.exec(selector.slice(i));
     if (!m) break;
     i += m[0].length;
     if (m[0] === "[") {
@@ -141,10 +144,11 @@ function pastFirstCompound(selector) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cases = [
     [eligibleSelectors(".a h2, .b p, .c span"), [".b p", ".c span"]],
-    [eligibleSelectors(".a:is(.x, .y) span, .b p"), [".a.x span", ".a.y span", ".b p"]],
-    [eligibleSelectors(".a:where(.x, .y) p"), [".a.x p", ".a.y p"]],
+    [eligibleSelectors(".a:is(.x, .y) span, .b p"), [".a:is(.x) span", ".a:is(.y) span", ".b p"]],
+    [eligibleSelectors(".a:where(.x, .y) p"), [".a:where(.x) p", ".a:where(.y) p"]],
     [eligibleSelectors(".a:not(.x, .y) p, .b h3"), [".a:not(.x, .y) p"]],
-    [eligibleSelectors(".a > :is(p, h2)"), [".a > p"]],
+    [eligibleSelectors(".a > :is(p, h2)"), [".a > :is(p)"]],
+    [eligibleSelectors(".body:is(section, article) > p"), [".body:is(section) > p", ".body:is(article) > p"]],
     [eligibleSelectors('.a[title="x(y,z"] p, .b h3'), ['.a[title="x(y,z"] p']],
     [eligibleSelectors(".a :not(h2)"), [".a :not(h2)"]],
     [
@@ -156,8 +160,12 @@ function pastFirstCompound(selector) {
         ".body > p",
         ".body>p",
         ".body :is(p, a)",
+        ".body#main",
+        ".body#main > p",
+        ".body:is(section, article) > p",
+        ".body:is(.x)",
       ].map((x) => pastFirstCompound(x).trim() !== ""),
-      [false, false, false, true, true, true, true],
+      [false, false, false, true, true, true, true, false, true, true, false],
     ],
   ];
   cases.forEach(([got, want], i) => {
