@@ -116,7 +116,7 @@ function isExempt(selector) {
 /* Every selector of a list that is not a heading, caption or other exempt target. */
 function eligibleSelectors(list) {
   return splitTopLevel(list)
-    .flatMap(expandMatches)
+    .flatMap((selector) => expandMatches(selector))
     .filter((x) => !isExempt(x));
 }
 
@@ -148,6 +148,7 @@ function pastFirstCompound(selector) {
     [eligibleSelectors(".a:where(.x, .y) p"), [".a:where(.x) p", ".a:where(.y) p"]],
     [eligibleSelectors(".a:not(.x, .y) p, .b h3"), [".a:not(.x, .y) p"]],
     [eligibleSelectors(".a > :is(p, h2)"), [".a > :is(p)"]],
+    [eligibleSelectors(".a h1, .a h2, .a h3, .a h4, .a :is(p, h2)"), [".a :is(p)"]],
     [eligibleSelectors(".body:is(section, article) > p"), [".body:is(section) > p", ".body:is(article) > p"]],
     [eligibleSelectors('.a[title="x(y,z"] p, .b h3'), ['.a[title="x(y,z"] p']],
     [eligibleSelectors(".a :not(h2)"), [".a :not(h2)"]],
