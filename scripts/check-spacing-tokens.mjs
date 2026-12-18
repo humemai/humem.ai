@@ -147,7 +147,18 @@ function pastFirstCompound(selector) {
     [eligibleSelectors(".a > :is(p, h2)"), [".a > p"]],
     [eligibleSelectors('.a[title="x(y,z"] p, .b h3'), ['.a[title="x(y,z"] p']],
     [eligibleSelectors(".a :not(h2)"), [".a :not(h2)"]],
-    [[".body.compact", ".body:hover", '.body[data-x="a b"]', ".body.compact p", ".body > p", ".body>p", ".body :is(p, a)"].map((x) => pastFirstCompound(x).trim() !== ""), [false, false, false, true, true, true, true]],
+    [
+      [
+        ".body.compact",
+        ".body:hover",
+        '.body[data-x="a b"]',
+        ".body.compact p",
+        ".body > p",
+        ".body>p",
+        ".body :is(p, a)",
+      ].map((x) => pastFirstCompound(x).trim() !== ""),
+      [false, false, false, true, true, true, true],
+    ],
   ];
   cases.forEach(([got, want], i) => {
     if (!same(got, want)) {
