@@ -440,11 +440,12 @@ Flat minimal diagram, like bold clean vector art someone drew with intent. Thick
 Fills:
 Every small shape is filled solid with flat color: circles, dots, capsules, pills, squares and diamonds are solid, never hollow rings or empty outlines. Only a large container, meaning a shape whose purpose is to enclose other shapes, may be drawn as a thick outline with the background showing through it.
 
-Palette, exactly these three colors and nothing else:
+Palette, exactly these four colors and nothing else:
 - background: warm off-white #faf8f5
-- every shape and every stroke: deep oxblood #892122
-- the single most important element only: soft rose #e88e8b
-Do not use black, grey, charcoal, white, or any fourth color anywhere. No gradients, no lighting effects, no shadows, no texture.
+- every shape and every stroke except the two below: deep oxblood #892122
+- the single most important element only (the rose capsule): soft rose #e88e8b
+- the discarded capsule only (the bottom capsule that falls away): charcoal #2e2827
+Do not use black, grey, white, or any fifth color anywhere. No gradients, no lighting effects, no shadows, no texture.
 
 Content discipline:
 Draw only the elements listed under "What to show" and nothing else. Do not add decorative marks, stray dots, crosses, sparkles, arrows, badges, or any extra shape that was not requested. Empty background is correct and desirable.
