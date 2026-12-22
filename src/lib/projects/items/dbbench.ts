@@ -14,7 +14,7 @@ export const dbbench: Project = {
     sections: [],
   },
   summary:
-    "An open benchmark of multi-model databases: one engine for tables, time series, documents, graphs, key-values, and vectors, with specialist databases as baselines.",
+    "An open benchmark of multi-model databases: one engine for tables, documents, graphs, key-values, vectors, text, and time series, with specialist databases as baselines.",
   image: {
     src: "/images/projects/project-dbbench.png",
     alt: "Illustration for MMDBBench, an open benchmark of multi-model databases",
