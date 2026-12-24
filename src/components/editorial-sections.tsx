@@ -144,6 +144,8 @@ export function EditorialFigureGrid({ items, caption, columns = 2 }: EditorialFi
  * text with no number behind it, or a query that timed out at its budget.
  */
 export type BenchmarkStat = {
+  /** Marked by the payload as the best of its column, or as a tie with the best. Read only in a table with `best_marked`. */
+  best?: boolean;
   median: number;
   min: number;
   max: number;
@@ -169,6 +171,8 @@ export type BenchmarkTable = {
   source_urls?: string[];
   /** Per column: "up" (higher is better) or "down" (lower is better). */
   directions?: Record<string, string>;
+  /** The payload marks the best cells itself (`best` on the stat, ties included), so the page prints those marks and chooses none. */
+  best_marked?: boolean;
   /** Declared gaps: a cell that did not finish or cannot be expressed, with the reason. Always visible. */
   gaps?: string[];
   entries: BenchmarkEntry[];
@@ -272,6 +276,7 @@ export type EditorialBenchmarkTableProps = {
   sourcePaths?: string[] | null;
   sourceUrls?: string[] | null;
   directions?: Record<string, string> | null;
+  bestMarked?: boolean;
 };
 
 // A RATIO READS AS A MULTIPLE. "17.66" in a column called "cost of waiting"
@@ -424,6 +429,7 @@ export function EditorialBenchmarkTable({
   sourcePaths,
   sourceUrls,
   directions,
+  bestMarked = false,
 }: EditorialBenchmarkTableProps) {
   const showMode = new Set(entries.map((e) => e.deployment)).size > 1;
   // Always: the reader asked what size every row ran at, not only where a
@@ -449,7 +455,8 @@ export function EditorialBenchmarkTable({
   // The best value in each column, within one size, is bold: lowest where
   // the arrow points down, highest where it points up. Columns without a
   // direction (counts, trials) have no best. A single row in a size is not
-  // "best" at anything.
+  // "best" at anything. A table whose payload marks its best cells (ties
+  // included) prints those marks, and nothing is chosen here.
   const bestByScaleColumn = new Map<string, number>();
   const rowsByScale = new Map<string, number>();
   for (const entry of entries) {
@@ -468,6 +475,7 @@ export function EditorialBenchmarkTable({
     }
   }
   const isBest = (entry: BenchmarkEntry, column: string) => {
+    if (bestMarked) return entry.metrics[column]?.best === true;
     const v = entry.metrics[column]?.median;
     if (v === undefined || v === null) return false;
     if ((rowsByScale.get(String(entry.scale)) ?? 0) < 2) return false;
