@@ -19,7 +19,7 @@ import {
   EditorialSkeletonNotes,
   EditorialStatus,
 } from "@/components/editorial-sections";
-import { EditorialMediaHero } from "@/components/editorial-media-hero";
+import { PageHero } from "@/components/page-hero";
 import { EditorialSectionNav } from "@/components/editorial-section-nav";
 import { projectSections, type Section } from "@/lib/projects";
 import type { Project, ProjectEditorialBodyBlock } from "@/lib/projects/types";
@@ -306,19 +306,17 @@ export function EditorialProjectPage({
     <main className={styles.editorialPage}>
       {banner ? <div className={styles.previewBanner}>{banner}</div> : null}
 
-      <EditorialMediaHero
+      <PageHero
+        layout="editorial"
         context={projectContext}
         eyebrow={editorialLabel}
         title={project.title}
         intro={project.summary}
-        imageSrc={project.image?.src}
-        imageAlt={project.image?.alt}
         actions={heroActionLinks.map((link, index) => ({
           href: link.href,
           label: heroLabel(link, project.links),
           variant: index === 0 ? "primary" : "secondary",
         }))}
-        showFallbackMedia={!project.image}
       />
 
       <EditorialSectionNav

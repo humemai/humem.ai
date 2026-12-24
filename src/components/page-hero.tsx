@@ -1,5 +1,6 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { BrandMark } from "./brand-logo";
 import styles from "./page-hero.module.css";
 
 type HeroAction = {
@@ -9,21 +10,15 @@ type HeroAction = {
 };
 
 type PageHeroProps = {
+  layout?: "home" | "section" | "editorial";
+  context?: ReactNode;
+  meta?: ReactNode;
   eyebrow: string;
   title: string;
   intro: string;
-  imageSrc: string;
-  imageAlt: string;
-  imageSizes?: string;
-  imageQuality?: number;
-  caption?: string;
   actions?: HeroAction[];
   titleVariant?: "default" | "feature";
 };
-
-function classNames(...names: Array<string | false | null | undefined>) {
-  return names.filter(Boolean).join(" ");
-}
 
 function ActionLink({ href, label, variant }: HeroAction) {
   const className = variant === "secondary" ? styles.secondaryAction : styles.primaryAction;
@@ -49,45 +44,32 @@ function ActionLink({ href, label, variant }: HeroAction) {
 }
 
 export function PageHero({
+  layout = "section",
+  context,
   eyebrow,
   title,
   intro,
-  imageSrc,
-  imageAlt,
-  imageSizes = "(min-width: 1024px) 42vw, 100vw",
-  imageQuality,
-  caption,
+  meta,
   actions,
   titleVariant = "default",
 }: PageHeroProps) {
   return (
-    <section className={styles.root}>
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>{eyebrow}</p>
-        <h1 className={classNames(styles.title, titleVariant === "feature" && styles.titleFeature)}>{title}</h1>
-        <p className={styles.intro}>{intro}</p>
-        {actions && actions.length > 0 ? (
-          <div className={styles.actions}>
-            {actions.map((action) => (
-              <ActionLink key={`${action.href}-${action.label}`} {...action} />
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      <figure className={styles.figure}>
-        <div className={styles.imageWrap}>
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            fill
-            className={styles.image}
-            sizes={imageSizes}
-            quality={imageQuality}
-          />
+    <section className={styles.root} data-page-hero={layout}>
+      {context ? <div className={styles.context}>{context}</div> : null}
+      <p className={styles.eyebrow}>
+        {layout === "home" ? <BrandMark /> : null}
+        {eyebrow}
+      </p>
+      <h1 className={titleVariant === "feature" ? styles.titleFeature : styles.title}>{title}</h1>
+      <p className={styles.intro}>{intro}</p>
+      {meta ? <div className={styles.meta}>{meta}</div> : null}
+      {actions?.length ? (
+        <div className={styles.actions}>
+          {actions.map((action) => (
+            <ActionLink key={`${action.href}-${action.label}`} {...action} />
+          ))}
         </div>
-        {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
-      </figure>
+      ) : null}
     </section>
   );
 }

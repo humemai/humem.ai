@@ -1,6 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
-import { BrandMark } from "@/components/brand-logo";
+import { PageHero } from "@/components/page-hero";
 import { SectionIntro, SectionPromo } from "@/components/section-blocks";
 import { NewsRail } from "@/components/news-rail";
 import { ProjectRail } from "@/components/project-rail";
@@ -16,43 +14,17 @@ export default function Home() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.heroShell}>
-        <div className={styles.heroCopy}>
-          <div className={styles.heroEyebrowRow}>
-            <BrandMark />
-            <p className={styles.eyebrow}>Open source memory for agentic AI</p>
-          </div>
-          <h1 className={styles.title}>Give AI systems memory that lasts.</h1>
-          <p className={styles.lead}>
-            HumemAI is an open source organization. We publish research, code, and benchmarks for a memory layer that
-            stays persistent across sessions, adapts to mixed data types, and remains inspectable instead of turning
-            into a black box.
-          </p>
-          <div className={styles.actions}>
-            <Link className={styles.primaryAction} href="/software">
-              Explore the software
-            </Link>
-            <Link className={styles.secondaryAction} href="/research">
-              Read the research
-            </Link>
-            <a className={styles.secondaryAction} href={githubOrgUrl} target="_blank" rel="noopener noreferrer">
-              View GitHub
-            </a>
-          </div>
-        </div>
-
-        <div className={styles.heroPanel}>
-          <div className={styles.heroVisualWrap}>
-            <Image
-              src="/images/site/home-hero-memory-layer.png"
-              alt="HumemAI landing illustration"
-              fill
-              className={styles.heroVisual}
-              sizes="(min-width: 1024px) 32vw, 100vw"
-            />
-          </div>
-        </div>
-      </section>
+      <PageHero
+        layout="home"
+        eyebrow="Open source memory for agentic AI"
+        title="Give AI systems memory that lasts."
+        intro="HumemAI is an open source organization. We publish research, code, and benchmarks for a memory layer that stays persistent across sessions, adapts to mixed data types, and remains inspectable instead of turning into a black box."
+        actions={[
+          { href: "/software", label: "Explore the software" },
+          { href: "/research", label: "Read the research", variant: "secondary" },
+          { href: githubOrgUrl, label: "View GitHub", variant: "secondary" },
+        ]}
+      />
 
       <div className={styles.sectionShell}>
         <SectionIntro eyebrow="Why memory" title="Most agents have no memory between sessions.">

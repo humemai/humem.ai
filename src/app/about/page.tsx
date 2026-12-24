@@ -18,8 +18,6 @@ export default function AboutPage() {
         eyebrow="About"
         title="An open source organization for AI memory."
         intro="HumemAI grew out of research into human-like memory systems for AI. Today it is an open source organization that publishes that research, the code behind it, and the benchmarks that test it."
-        imageSrc="/images/site/about-memory-architecture.png"
-        imageAlt="Illustration of connected memory structures and stored knowledge"
       />
 
       <SectionIntro eyebrow="Overview" title="Conversations and data are not the same thing.">

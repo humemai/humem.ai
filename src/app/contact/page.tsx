@@ -15,8 +15,6 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Questions, research, and collaboration."
         intro="Get in touch about the software, a paper, a benchmark, or working together on open source memory systems."
-        imageSrc="/images/site/contact-collaboration-onboarding.png"
-        imageAlt="Illustration representing collaboration and conversations about open source memory systems"
       />
 
       <SectionIntro eyebrow="Overview" title="Get in touch.">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DetailSection } from "@/components/detail-section";
-import { EditorialMediaHero } from "@/components/editorial-media-hero";
+import { PageHero } from "@/components/page-hero";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectByPath, getProjectsInSection, projectPathSlug, type Section } from "@/lib/projects";
@@ -51,15 +51,13 @@ export function ProjectDetail({ slug, section }: { slug: string; section: Sectio
 
   return (
     <main className={styles.detailPage}>
-      <EditorialMediaHero
+      <PageHero
+        layout="editorial"
         context={<Link href={`/${section}`}>{copy.label}</Link>}
         eyebrow={copy.label}
         title={project.title}
         intro={project.summary}
         titleVariant="feature"
-        imageSrc={project.image?.src}
-        imageAlt={project.image?.alt}
-        showFallbackMedia={!project.image}
       />
 
       <DetailSection

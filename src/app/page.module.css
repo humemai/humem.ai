@@ -3,104 +3,6 @@
   padding: var(--site-page-padding);
 }
 
-.heroShell {
-  display: grid;
-  gap: var(--site-layout-gap);
-  width: var(--site-shell-width-mobile);
-  margin: 0 auto;
-  /* No top padding of its own: PageHero has none either, so the gap below the
-     navbar comes from --site-page-padding on both and stays consistent. */
-  padding: 0;
-}
-
-.heroEyebrowRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.heroCopy {
-  padding: var(--site-copy-block-padding);
-}
-
-.eyebrow,
-.heroPanelLabel {
-  margin: 0;
-  font-size: var(--site-eyebrow-size);
-  font-weight: 700;
-  letter-spacing: var(--site-eyebrow-letter-spacing);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.title {
-  margin: var(--site-space-base) 0 0;
-  /* Newsreader is wider and taller than Geist was. At 12ch, 5.6rem and 0.92
-     the headline broke into four lines at 1920 and its descenders met the line
-     below; 14ch, 5rem and 0.98 keep it to three. */
-  max-width: 14ch;
-  font-size: clamp(3.1rem, 6vw, 5rem);
-  line-height: 0.98;
-  letter-spacing: var(--site-hero-heading-tracking);
-}
-
-.lead {
-  max-width: var(--site-hero-intro-max);
-  margin: var(--site-space-roomy) 0 0;
-  font-size: clamp(1.04rem, 2vw, 1.28rem);
-  line-height: 1.75;
-  color: var(--muted);
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--site-space-compact);
-  margin-top: 2rem;
-}
-
-.primaryAction,
-.secondaryAction {
-  width: 100%;
-}
-
-.primaryAction {
-  composes: buttonBase buttonPrimary from "../components/action-button.module.css";
-}
-
-.secondaryAction {
-  composes: buttonBase buttonSecondary from "../components/action-button.module.css";
-}
-
-.heroPanel {
-  position: relative;
-}
-
-.heroVisualWrap {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: var(--site-lead-media-ratio);
-  border-radius: var(--site-hero-radius);
-  background: var(--site-hero-surface);
-}
-
-.heroVisual {
-  object-fit: cover;
-}
-
-.heroPanelLabel {
-  position: absolute;
-  left: 1.2rem;
-  bottom: 1.2rem;
-  z-index: 1;
-  max-width: 18rem;
-  padding: 0.9rem 1rem;
-  border-radius: 999px;
-  background: rgba(17, 17, 17, 0.58);
-  color: #ffffff;
-  backdrop-filter: blur(10px);
-}
-
 /* The children here (SectionIntro, SectionPromo) already constrain themselves to the
    shell width, so constraining again applied the gutter twice and made the homepage
    48px narrower than every other page. Only the rails, which do not self-constrain,
@@ -197,42 +99,12 @@
 }
 
 @media (min-width: 720px) {
-  .actions {
-    flex-direction: row;
-  }
-
-  .primaryAction,
-  .secondaryAction {
-    width: auto;
-  }
-
-  .heroShell {
-    width: var(--site-shell-width-desktop);
-  }
-
   .railShell {
     width: var(--site-shell-width-desktop);
-  }
-
-  .heroVisualWrap {
-    aspect-ratio: var(--site-lead-media-ratio-desktop);
   }
 
   .newsGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--site-layout-gap);
-  }
-}
-
-@media (min-width: 1024px) {
-  .heroShell {
-    /* Match the shared PageHero split so the homepage hero lines up with every
-       other page's hero instead of running 1.2fr / 0.8fr. */
-    grid-template-columns: var(--site-split-columns);
-    align-items: stretch;
-  }
-
-  .heroCopy {
-    padding: 2rem 0 2rem;
   }
 }
