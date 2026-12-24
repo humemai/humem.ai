@@ -271,6 +271,7 @@ export function EditorialProjectPage({
           sourceUrl={table.source_url}
           sourcePaths={table.source_paths}
           directions={table.directions}
+          bestMarked={table.best_marked}
           sourceUrls={table.source_urls}
         />
       );
