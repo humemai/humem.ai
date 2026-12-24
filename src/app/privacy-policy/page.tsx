@@ -16,9 +16,6 @@ export default function PrivacyPolicyPage() {
         eyebrow="Legal"
         title="Privacy policy"
         intro="How HumemAI handles analytics, cookie choices, and information shared through this website and its demo."
-        imageSrc="/images/site/privacy-policy-trust-and-choice.png"
-        imageAlt="Illustration representing privacy, transparency, and user control."
-        caption="HumemAI keeps analytics optional and makes cookie choices available from the footer."
       />
 
       <SectionIntro eyebrow="Overview" title="Minimal collection, optional analytics, and clear user choice.">

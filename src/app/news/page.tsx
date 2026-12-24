@@ -18,8 +18,6 @@ export default function NewsPage() {
         eyebrow="News"
         title="News and updates."
         intro="Recent writing, releases, research, and benchmark updates from HumemAI."
-        imageSrc="/images/site/news-writing-and-research.png"
-        imageAlt="Illustration representing HumemAI news, research updates, and structured knowledge"
         titleVariant="feature"
       />
 

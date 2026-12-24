@@ -11,8 +11,6 @@ export const sectionCopy = {
     metaDescription: "Open source HumemAI software: databases and tools you can install and run.",
     heroTitle: "Open source software.",
     heroIntro: "The databases and the tools we build for AI memory. All of it is on GitHub.",
-    heroImage: "/images/projects/software-overview.png",
-    heroImageAlt: "Three stacked blocks with a rose block on top, standing for software built up from parts.",
     indexEyebrow: "Software",
     indexTitle: "Databases and tools.",
     noun: "software",
@@ -30,9 +28,6 @@ export const sectionCopy = {
     heroTitle: "Research on AI memory and databases.",
     heroIntro:
       "It started with machines that have human-like memory, built with AI and knowledge graphs. It now covers databases too, multi-model ones in particular, and the benchmarks that compare them. The papers, code, and data are all public.",
-    heroImage: "/images/projects/research-overview.png",
-    heroImageAlt:
-      "An open book with a small three-node graph above it and a rose node at the top, standing for research written down.",
     indexEyebrow: "Research",
     indexTitle: "Papers and benchmarks.",
     noun: "research",
@@ -54,8 +49,6 @@ export function SectionPage({ section }: { section: Section }) {
         eyebrow={copy.label}
         title={copy.heroTitle}
         intro={copy.heroIntro}
-        imageSrc={copy.heroImage}
-        imageAlt={copy.heroImageAlt}
         actions={[
           { href: githubOrgUrl, label: "View GitHub" },
           { href: "/contact", label: "Contact HumemAI", variant: "secondary" },

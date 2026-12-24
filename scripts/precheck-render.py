@@ -3,7 +3,7 @@
 Every page in the sitemap is loaded on every device in the light scheme, and the core pages also in the dark scheme.
 Fails on horizontal overflow, console errors, an index page with no cards, a page without exactly one h1, a broken image,
 an image without an alt attribute, and a cropped illustration: an `object-fit: cover` image with one ground color in
-its four corners (an illustration or a figure, not a photo) whose content the box cuts off (the site crops one image to 5:6 on phones and 16:10 on desktop, see docs/design/image-generation.md).
+its four corners (an illustration or a figure, not a photo) whose content the box cuts off (see docs/design/image-generation.md).
 Run through `npm run precheck`, or by hand with the base URL of a running site (any host, for example https://humem.ai)."""
 import os
 import re
@@ -134,6 +134,10 @@ with sync_playwright() as p:
                     problems.append("no cards")
                 if images["h1"] != 1:
                     problems.append(f"{images['h1']} h1 elements")
+                if not page.locator("main [data-page-hero] h1").count():
+                    problems.append("missing page header")
+                if page.locator("main [data-page-hero] :is(img, figure)").count():
+                    problems.append("illustration in page header")
                 if images["broken"]:
                     problems.append(f"broken image {images['broken']}")
                 if images["noAlt"]:

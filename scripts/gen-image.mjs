@@ -161,7 +161,7 @@ function snapPalette(data) {
 }
 
 // Finisher: crop to the true content bounding box, set the ground to exactly #faf8f5, recentre, and fit the content inside a box that
-// survives both crops the site applies (5:6 keeps 83% of the width, the 16:10 hero box keeps 62.5% of the height, so the box is 60%) on a square canvas of `size`.
+// fits the landscape card crops on a square canvas of `size`.
 async function finish(buf, size = 1254) {
   const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   let x0 = info.width,

@@ -4,10 +4,14 @@ Two widths shape the long-form pages (a project, a news post). Everything else i
 
 | Name | Value | Variable | What uses it |
 |---|---|---|---|
-| Frame | 1180px | `--site-shell-max` | The header pill, the section nav, the footer, and the hero and card grids |
+| Frame | 1180px | `--site-shell-max` | The header pill, the section nav, the footer, page headers, and card grids |
 | Text column | 46rem (736px) | `--site-editorial-copy-max` | Paragraphs, headings, figures, and the captions and notes of tables |
 
 Both shrink with the screen. Below 720px they are the viewport less 1rem each side (`--site-shell-gutter-mobile`), from 720px up less 1.5rem each side (`--site-shell-gutter-desktop`).
+
+## Page headers
+
+The shared `PageHero` component renders every page introduction. The homepage and section headers use the frame with a limited line length for the introduction. Project and news post headers align with the text column. At every width the header is a single column with no illustration or placeholder.
 
 ## Benchmark tables leave the text column
 

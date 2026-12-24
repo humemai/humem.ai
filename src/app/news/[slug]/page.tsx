@@ -7,7 +7,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import { EditorialMediaHero } from "@/components/editorial-media-hero";
+import { PageHero } from "@/components/page-hero";
 import { EditorialLinkSection } from "@/components/editorial-sections";
 import { getAllNewsPosts, getNewsPost } from "@/lib/news-posts";
 import styles from "../news.module.css";
@@ -51,7 +51,8 @@ export default async function NewsPostPage({ params }: { params: Promise<Params>
 
   return (
     <main className={styles.page}>
-      <EditorialMediaHero
+      <PageHero
+        layout="editorial"
         context={<Link href="/news">News</Link>}
         eyebrow="News"
         title={post.title}
@@ -66,8 +67,6 @@ export default async function NewsPostPage({ params }: { params: Promise<Params>
             {post.author} · {publishedAt}
           </>
         }
-        imageSrc={post.image}
-        imageAlt={post.title}
       />
 
       <article className={styles.post}>
