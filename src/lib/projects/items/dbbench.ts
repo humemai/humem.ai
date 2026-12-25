@@ -21,7 +21,7 @@ export const dbbench: Project = {
         body: [
           "MMDBBench is an open benchmark of multi-model databases. Multi-model databases and the single-model databases built for each data model run the same tasks on the same machine, across tables, documents, graphs, key-values, vectors, text search, and time series.",
           "All of the databases are being measured again, with the whole standard test suites. The new results will be published on this page.",
-          `Results of earlier runs are archived in the [releases on GitHub](${dbbenchRepoUrl}/releases) and on Zenodo ([10.5281/zenodo.23481288](https://doi.org/10.5281/zenodo.23481288)). The [methodology](${dbbenchMethodologyUrl}) says how results are measured.`,
+          `Earlier results are archived in the [releases on GitHub](${dbbenchRepoUrl}/releases) and on Zenodo ([10.5281/zenodo.23481288](https://doi.org/10.5281/zenodo.23481288)). The files of run 26.12 are in the [history of the repository](${dbbenchRepoUrl}/tree/b391f8c16c167904cbff2ffdcc86e246793ad0ca/experiments). The [methodology](${dbbenchMethodologyUrl}) says how results are measured.`,
         ],
       },
     ],
