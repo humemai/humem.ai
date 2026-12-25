@@ -3,7 +3,7 @@ import { humemdbDocsUrl, humemdbRepoUrl } from "../shared";
 
 // The software page of HumemDB, a placeholder until the first release: there is no package yet, and the documentation says
 // how to build it from source. It fills in with the first release that can be installed (what it is, install, an example,
-// status), as tiervec-software.ts does. The research is on humemdb.ts.
+// status). The research is on humemdb.ts.
 export const humemdbSoftware: Project = {
   slug: "humemdb-software",
   title: "HumemDB",

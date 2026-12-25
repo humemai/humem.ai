@@ -58,6 +58,11 @@ const projectsRedirects = [
   // The Machines With Human-Like Memory overview page was removed: the papers are listed on /research.
   { source: "/projects/machines-with-human-like-memory", destination: "/research", permanent: true },
   { source: "/research/machines-with-human-like-memory", destination: "/research", permanent: true },
+  // The tiervec pages were removed on 2026-12-25: the project is not developed any more.
+  { source: "/projects/tiervec", destination: "/research", permanent: true },
+  { source: "/projects/tiervec-software", destination: "/software", permanent: true },
+  { source: "/research/tiervec", destination: "/research", permanent: true },
+  { source: "/software/tiervec", destination: "/software", permanent: true },
   // The old paginated index. The sections hold fewer cards than one page.
   { source: "/projects/page/:page", destination: "/software", permanent: true },
   { source: "/projects", destination: "/software", permanent: true },
