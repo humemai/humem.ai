@@ -13,5 +13,3 @@ export { humemdbSoftware } from "./humemdb-software";
 export { kgMemoryTransfer } from "./kg-memory-transfer";
 export { roomkgBaselines } from "./roomkg-baselines";
 export { roomkgMetaPolicies } from "./roomkg-meta-policies";
-export { tiervec } from "./tiervec";
-export { tiervecSoftware } from "./tiervec-software";

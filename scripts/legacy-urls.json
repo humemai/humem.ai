@@ -54,6 +54,22 @@
       "to": "/research/humemdb"
     },
     {
+      "from": "/projects/tiervec",
+      "to": "/research"
+    },
+    {
+      "from": "/projects/tiervec-software",
+      "to": "/software"
+    },
+    {
+      "from": "/research/tiervec",
+      "to": "/research"
+    },
+    {
+      "from": "/software/tiervec",
+      "to": "/software"
+    },
+    {
       "from": "/projects/human-like-memory-systems",
       "to": "/research/human-like-memory-systems"
     },
