@@ -2,7 +2,7 @@
 // run name, section ids and titles are unique, every in-page link has a section, every link is https or site-relative, every table block
 // has its table, no string holds a markdown table, and no em dash. Runs in `npm run build`. Reachability of the links is checked daily by
 // humemai/mmdbbench (tools/check_live_page.py).
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const dir = join(process.cwd(), "src", "data", "dbbench");
@@ -14,7 +14,8 @@ const texts = (block) => {
   return [];
 };
 
-for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+// No folder: no run is published.
+for (const file of (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.endsWith(".json"))) {
   const model = JSON.parse(readFileSync(join(dir, file), "utf8"));
   const where = (msg) => problems.push(`${file}: ${msg}`);
   if (model.schema !== 1) where(`schema ${model.schema} is not 1`);

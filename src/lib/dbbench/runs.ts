@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BenchmarkDataset } from "@/components/editorial-sections";
 import type { ProjectEditorialBodyBlock } from "@/lib/projects/types";
@@ -32,6 +32,7 @@ const key = (name: string) => name.split(".").map(Number);
 
 /** Run names, oldest first. */
 export function dbbenchRunNames(): string[] {
+  if (!existsSync(DIR)) return []; // no run is published
   return readdirSync(DIR)
     .filter((file) => file.endsWith(".json"))
     .map((file) => file.slice(0, -5))
@@ -49,7 +50,7 @@ export function loadDbbenchRun(name: string): DbbenchPageModel | undefined {
   return JSON.parse(readFileSync(join(DIR, `${name}.json`), "utf8")) as DbbenchPageModel;
 }
 
-export function loadLatestDbbenchRun(): DbbenchPageModel {
+export function loadLatestDbbenchRun(): DbbenchPageModel | undefined {
   const names = dbbenchRunNames();
-  return loadDbbenchRun(names[names.length - 1]) as DbbenchPageModel;
+  return names.length > 0 ? loadDbbenchRun(names[names.length - 1]) : undefined;
 }

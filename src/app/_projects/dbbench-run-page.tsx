@@ -4,7 +4,9 @@ import type { DbbenchPageModel } from "@/lib/dbbench/runs";
 import { dbbench } from "@/lib/projects/items/dbbench";
 
 // One run of MMDBBench: the project's own text (summary, links) around the sections of the run's page model.
-export function DbbenchRunPage({ model }: { model: DbbenchPageModel }) {
+// With no model (no run is published) the project's own sections show.
+export function DbbenchRunPage({ model }: { model?: DbbenchPageModel }) {
+  if (!model) return <EditorialProjectPage project={dbbench} />;
   const project = { ...dbbench, editorialPage: { ...dbbench.editorialPage, sections: model.sections } };
   const banner =
     model.banner || model.earlier_runs.length > 0 || model.newer_run ? (

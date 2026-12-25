@@ -1,9 +1,9 @@
 // MMDBBench: the benchmark as its own project, rendered at /research/mmdbbench (the latest run) and /research/mmdbbench/<YY.MM> (one
-// run as published). The sections of the page come from the run's page model (src/lib/dbbench/runs.ts, src/data/dbbench/), built by
+// run as published). The sections of a run's page come from the run's page model (src/lib/dbbench/runs.ts, src/data/dbbench/), built by
 // humemai/mmdbbench; this file holds only what is the project's own: its card text, its image and its links.
 
 import type { Project } from "../types";
-import { dbbenchDocsUrl, dbbenchIssuesUrl, dbbenchRepoUrl } from "../shared";
+import { dbbenchDocsUrl, dbbenchIssuesUrl, dbbenchMethodologyUrl, dbbenchRepoUrl } from "../shared";
 
 export const dbbench: Project = {
   slug: "mmdbbench",
@@ -11,7 +11,20 @@ export const dbbench: Project = {
   editorialPage: {
     layout: "editorial",
     linksHeading: "Rules and code.",
-    sections: [],
+    // Shown while no run is published (src/data/dbbench/ is empty); a run's page model replaces these sections.
+    sections: [
+      {
+        id: "results",
+        navLabel: "Results",
+        eyebrow: "Results",
+        title: "All databases are being measured again.",
+        body: [
+          "MMDBBench is an open benchmark of multi-model databases. Multi-model databases and the single-model databases built for each data model run the same tasks on the same machine, across tables, documents, graphs, key-values, vectors, text search, and time series.",
+          "All of the databases are being measured again, with the whole standard test suites. The new results will be published on this page.",
+          `Results of earlier runs are archived in the [releases on GitHub](${dbbenchRepoUrl}/releases) and on Zenodo ([10.5281/zenodo.23481288](https://doi.org/10.5281/zenodo.23481288)). The [methodology](${dbbenchMethodologyUrl}) says how results are measured.`,
+        ],
+      },
+    ],
   },
   summary:
     "An open benchmark of multi-model databases: one engine for tables, documents, graphs, key-values, vectors, text, and time series, with specialist databases as baselines.",
