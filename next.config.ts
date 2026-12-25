@@ -23,6 +23,8 @@ const laneRedirects = (prefix: string) =>
   }));
 
 const dbbenchRedirects = [
+  // The page of run 26.12 is gone while the databases are measured again. Temporary: a run's address is its own.
+  { source: "/research/mmdbbench/26.12", destination: "/research/mmdbbench", permanent: false },
   { source: "/research/arcadedb/next", destination: "/research/mmdbbench", permanent: true },
   { source: "/projects/arcadedb/next", destination: "/research/mmdbbench", permanent: true },
   { source: "/research/dbbench", destination: "/research/mmdbbench", permanent: true },
