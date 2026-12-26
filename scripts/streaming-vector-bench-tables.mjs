@@ -30,9 +30,7 @@ for (const size of ["100k", "1m"]) {
     rows: rows.map((row) => {
       if (row.length !== columns.length) throw new Error(`table:${size}: a row of ${row[0]} has ${row.length} cells`);
       // "none" is a real answer in "notes" and a missing value anywhere else.
-      return row.map((cell, i) =>
-        cell === "" || (cell === "none" && columns[i] !== "notes") ? "no result" : cell,
-      );
+      return row.map((cell, i) => (cell === "" || (cell === "none" && columns[i] !== "notes") ? "no result" : cell));
     }),
   };
 }
