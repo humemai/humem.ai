@@ -14,8 +14,7 @@ export const arcadeDbRepoUrl = "https://github.com/ArcadeData/arcadedb-python";
 export const arcadeDbDocsUrl = "https://docs.arcadedb.com/arcadedb-python/";
 export const dbbenchRepoUrl = "https://github.com/humemai/mmdbbench";
 export const dbbenchIssuesUrl = "https://github.com/humemai/mmdbbench/issues";
-export const dbbenchDocsUrl = "https://docs.humem.ai/mmdbbench/";
-export const dbbenchMethodologyUrl = "https://docs.humem.ai/mmdbbench/latest/methodology/";
+export const dbbenchMethodologyUrl = `${dbbenchRepoUrl}/blob/main/docs/methodology.md`;
 
 export const humemdbRepoUrl = "https://github.com/humemai/humemdb";
 export const humemdbDocsUrl = "https://docs.humem.ai/humemdb/";
