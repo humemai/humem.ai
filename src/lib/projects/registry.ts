@@ -17,6 +17,7 @@ import {
   kgMemoryTransfer,
   roomkgBaselines,
   roomkgMetaPolicies,
+  streamingVectorBench,
 } from "./items";
 
 const allProjects: Project[] = [
@@ -35,6 +36,7 @@ const allProjects: Project[] = [
   kgMemoryTransfer,
   roomkgBaselines,
   roomkgMetaPolicies,
+  streamingVectorBench,
 ];
 
 // A project with no section is a bug, not a default: it would have no URL.

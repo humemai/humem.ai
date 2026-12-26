@@ -21,10 +21,14 @@ function load(file) {
   if (!loaded.has(path)) {
     const loadedModule = { exports: {} };
     loaded.set(path, loadedModule);
+    if (path.endsWith(".json")) {
+      loadedModule.exports = JSON.parse(readFileSync(path, "utf8"));
+      return loadedModule.exports;
+    }
     const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     });
-    const require = (id) => load(resolve(dirname(path), `${id}.ts`));
+    const require = (id) => load(resolve(dirname(path), id.endsWith(".json") ? id : `${id}.ts`));
     new Function("require", "module", "exports", outputText)(require, loadedModule, loadedModule.exports);
   }
   return loaded.get(path).exports;

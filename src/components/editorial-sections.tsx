@@ -376,10 +376,12 @@ export function EditorialPaperTable({
   caption,
   columns,
   rows,
+  wrapLast,
 }: {
   caption: string;
   columns: string[];
   rows: string[][];
+  wrapLast?: boolean;
 }) {
   return (
     <figure className={styles.benchmarkTable}>
@@ -400,7 +402,11 @@ export function EditorialPaperTable({
               <tr key={row[0]}>
                 <th scope="row">{row[0]}</th>
                 {row.slice(1).map((cell, index) => (
-                  <td key={columns[index + 1]} data-label={columns[index + 1]}>
+                  <td
+                    key={columns[index + 1]}
+                    data-label={columns[index + 1]}
+                    className={wrapLast && index + 2 === row.length ? styles.benchmarkWrap : undefined}
+                  >
                     {paperCell(cell)}
                   </td>
                 ))}

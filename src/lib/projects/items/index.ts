@@ -13,3 +13,4 @@ export { humemdbSoftware } from "./humemdb-software";
 export { kgMemoryTransfer } from "./kg-memory-transfer";
 export { roomkgBaselines } from "./roomkg-baselines";
 export { roomkgMetaPolicies } from "./roomkg-meta-policies";
+export { streamingVectorBench } from "./streaming-vector-bench";

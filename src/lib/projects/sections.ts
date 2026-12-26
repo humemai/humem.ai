@@ -17,6 +17,7 @@ export const projectSections = {
   "audit-ready-memory-research": "research",
   arcadedb: "research",
   mmdbbench: "research",
+  "streaming-vector-bench": "research",
   "arcadedb-python": "research",
   "roomkg-meta-policies": "research",
   "kg-memory-transfer": "research",
