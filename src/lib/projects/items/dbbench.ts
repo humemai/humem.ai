@@ -3,7 +3,7 @@
 // humemai/mmdbbench; this file holds only what is the project's own: its card text, its image and its links.
 
 import type { Project } from "../types";
-import { dbbenchDocsUrl, dbbenchIssuesUrl, dbbenchMethodologyUrl, dbbenchRepoUrl } from "../shared";
+import { dbbenchIssuesUrl, dbbenchMethodologyUrl, dbbenchRepoUrl } from "../shared";
 
 export const dbbench: Project = {
   slug: "mmdbbench",
@@ -37,7 +37,6 @@ export const dbbench: Project = {
   impact: "",
   links: [
     { label: "GitHub", href: dbbenchRepoUrl },
-    { label: "Documentation", href: dbbenchDocsUrl },
     { label: "Report a wrong setting", href: dbbenchIssuesUrl },
   ],
 };
