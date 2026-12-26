@@ -107,7 +107,7 @@ export const streamingVectorBench: Project = {
           "**Write-heavy:** mostly adds, updates, and deletes, with a few searches between them; it runs on performance cores.",
           "**Sliding window:** a collection of constant size whose oldest rows give way to new ones, with some updates and one burst of deletes halfway; it runs on the slower efficiency cores.",
           "So compare libraries within a test, not the times of one test with those of the other.",
-          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers (Cohere embeddings of Wikipedia text). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
+          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers (Cohere embeddings of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
         ],
       },
       {
@@ -162,13 +162,17 @@ export const streamingVectorBench: Project = {
         eyebrow: "Limits",
         title: "What these tables cannot tell you.",
         body: [
-          "- One machine and one data set (768 numbers per vector, cosine distance). Other data can order the libraries differently.\n- No tuning. A library with better settings for this work would do better than shown.\n- Default settings differ in how much they spend on the build, so load time and recall are not independent.\n- One process and one writer. Searching while other threads write is not measured.\n- The data is in memory before a run starts, so cold disks are not measured.\n- At 1,000,000 vectors the sliding window says less about very long use.\n- Runs share the machine, so small differences mean little.\n- The adapters, including the clean-up rules, are part of what is measured.",
+          "- One machine and one data set (768 numbers per vector, cosine distance). Other data can order the libraries differently.\n- The processor has AVX2 and no AVX-512. On one with AVX-512 the order can differ.\n- No tuning. A library with better settings for this work would do better than shown.\n- Default settings differ in how much they spend on the build, so load time and recall are not independent.\n- One process and one writer. Searching while other threads write is not measured.\n- The data is in memory before a run starts, so cold disks are not measured.\n- At 1,000,000 vectors the sliding window says less about very long use.\n- Runs share the machine, so small differences mean little.\n- The adapters, including the clean-up rules, are part of what is measured.",
         ],
       },
     ],
   },
   summary:
     "Which vector search library can you install and keep using while your data changes? We test adds, updates, and deletes, and report peak memory.",
+  image: {
+    src: "/images/projects/project-streaming-vector-bench.png",
+    alt: "Illustration of a cluster of dots with one arrow coming in and one going out, standing for a set of vectors that keeps changing.",
+  },
   problem:
     "Vector search libraries are often compared on an index that is built once and then only searched, while many applications keep adding, updating, and deleting.",
   solution:
