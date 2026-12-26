@@ -74,7 +74,7 @@ export const streamingVectorBench: Project = {
               ["VectorDBBench, streaming case", "yes", "no", "no", "Mostly databases and services"],
               ["CANDY", "yes", "no", "no", "Algorithms in one framework"],
               ["Big ANN 2023, streaming track", "yes", "yes", "no", "A DiskANN baseline and four entries"],
-              ["CANDOR-Bench", "yes", "yes", "none documented", "19 algorithms, most of them research code"],
+              ["CANDOR-Bench", "yes", "yes", "no", "19 algorithms, most of them research code"],
               ["This benchmark", "yes", "yes", "yes", `${competitors.length} published libraries`],
             ],
             wrapLast: true,
