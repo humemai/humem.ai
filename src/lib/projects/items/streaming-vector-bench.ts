@@ -9,7 +9,7 @@ const repo = "https://github.com/humemai/streaming-vector-bench";
 // The columns of the generated table that the page shows, with shorter titles. The full tables have the rest.
 const shown = [
   ["library", "Library"],
-  ["passed both", "Passed both"],
+  ["vector form", "Vector form"],
   ["write-heavy: lowest recall@10", "Write-heavy: lowest recall"],
   ["sliding window: lowest recall@10", "Sliding window: lowest recall"],
   ["write-heavy: search p99 with waits (ms)", "Write-heavy: search p99 (ms)"],
@@ -18,7 +18,7 @@ const shown = [
   ["sliding window: peak memory (MiB)", "Sliding window: peak memory (MiB)"],
   ["load time (s)", "Load time (s)"],
   ["runs", "Runs"],
-  ["limits missed", "Limits missed"],
+  ["notes", "Notes"],
 ];
 
 function column(size: keyof typeof results.sizes, name: string) {
@@ -39,7 +39,7 @@ function table(size: keyof typeof results.sizes, caption: string): ProjectEditor
 }
 
 const competitors = results.sizes["100k"].rows.filter((row) => !row[0].includes("(reference)"));
-const passed = competitors.filter((row) => row[column("100k", "passed both")] === "yes").length;
+const finished = competitors.filter((row) => !row[column("100k", "notes")].includes("stopped early")).length;
 
 export const streamingVectorBench: Project = {
   slug: "streaming-vector-bench",
@@ -79,7 +79,7 @@ export const streamingVectorBench: Project = {
             ],
             wrapLast: true,
           },
-          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** Every library's peak memory and load time stand in the same table as its recall and search time.\n- **A clear answer.** Fixed limits, the same for all, decide whether a library passes.",
+          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** Every library's peak memory and load time stand in the same table as its recall and search time.\n- **Figures, not a verdict.** The tables give what was measured, also when a library falls behind. You decide what is good enough for your use.",
           "We found no other study that runs this many published libraries through the same adds, updates, and deletes, and also reports memory. Others go further in size (up to a billion vectors) and in the number of data sets.",
         ],
       },
@@ -89,9 +89,9 @@ export const streamingVectorBench: Project = {
         eyebrow: "Results",
         title: "One table for each size, with both tests side by side.",
         body: [
-          "A library passes a test when recall@10 (the share of the true 10 nearest vectors that it returns) is at least 0.95 at every checkpoint, the slowest 1% of searches (p99), including the wait behind a write or a clean-up, stay within 100 ms, no operation takes over 1 s, the stream finishes, and no deleted row comes back. **Passed both** means that it met every limit in both tests.",
-          "Read recall first: the times of a library that lost recall are not comparable. Each figure is the median of the runs with a result, and the Runs column gives their number for write-heavy plus sliding window. Read small differences as equal.",
-          `At 100,000 vectors, ${passed} of the ${competitors.length} libraries passed both tests.`,
+          "After loading, each library gets the lowest search effort that reaches a recall@10 of 0.97 (recall@10 is the share of the true 10 nearest vectors that a search returns). That effort then stays the same, and the tables show what came out while the vectors changed. **Lowest recall** is the worst checkpoint. **Search p99** is the slowest 1% of searches, including the wait behind a write or a clean-up. **Vector form** is how many bits a library stores for each number: every library starts with 8 and takes more only when it cannot reach 0.97.",
+          "Read recall first: a library that lost recall did less work for each search, so its times do not compare with the others. A run stops early when a library falls more than 30 seconds behind, and the notes say so. Each figure is the median of the runs with a result, and the Runs column gives their number for write-heavy plus sliding window. Read small differences as equal.",
+          `At 100,000 vectors, ${finished} of the ${competitors.length} libraries kept up to the end in every run of both tests.`,
           table("100k", "100,000 vectors."),
           // TODO(results): after the last runs, write what the 1,000,000 table shows, then delete the line below.
           "**TODO(results):** the runs at 1,000,000 vectors are not finished. Nothing is concluded from this table yet.",
@@ -116,7 +116,7 @@ export const streamingVectorBench: Project = {
         eyebrow: "Fairness",
         title: "What is equal, what is not, and the machine.",
         body: [
-          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own default settings. Only the search effort is chosen, to reach the same recall target, on queries that are not scored. A library has three runs of each test, or five when it missed a limit in only some of the first three.",
+          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own default settings. Only the search effort is chosen, to reach the same recall target, on queries that are not scored. A library has three runs of each test, or five when the first three did not agree, by a rule that was fixed before the runs.",
           "Not everything is equal. A library starts with 8-bit vectors and takes a wider form if it cannot reach the recall target after loading. We wrote the adapters that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Some libraries run on a Java virtual machine, and their memory mostly shows the heap they were given. Several runs share the machine at once.",
           "All runs are on one machine: an Intel Core Ultra 7 265 with 8 performance cores and 12 efficiency cores, 62 GiB of memory, a solid state disk, and Ubuntu 26.04.1 LTS.",
         ],

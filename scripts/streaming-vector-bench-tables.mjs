@@ -29,9 +29,9 @@ for (const size of ["100k", "1m"]) {
     columns,
     rows: rows.map((row) => {
       if (row.length !== columns.length) throw new Error(`table:${size}: a row of ${row[0]} has ${row.length} cells`);
-      // "none" is a real answer in "limits missed" and a missing value anywhere else.
+      // "none" is a real answer in "notes" and a missing value anywhere else.
       return row.map((cell, i) =>
-        cell === "" || (cell === "none" && columns[i] !== "limits missed") ? "no result" : cell,
+        cell === "" || (cell === "none" && columns[i] !== "notes") ? "no result" : cell,
       );
     }),
   };
