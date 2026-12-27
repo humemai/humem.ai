@@ -31,9 +31,11 @@ tags:
   - 'AI Research'
 ---
 
+**Update, 27 December 2026:** the paper is published in the [proceedings of AAAI 2023](https://ojs.aaai.org/index.php/AAAI/article/view/25075).
+
 ## A learned explicit-memory agent
 
-**Explicit Memory** is our second research paper on AI systems with explicit memory. This release takes the original [Human-Like Memory Systems](/research/human-like-memory-systems) direction one step further: instead of hand-writing the memory policy, we train the agent to decide what should be forgotten, stored episodically, or stored semantically.
+**Explicit Memory** is our [second research paper](https://arxiv.org/abs/2212.02098) on AI systems with explicit memory. This release takes the original [Human-Like Memory Systems](/research/human-like-memory-systems) direction one step further: instead of hand-writing the memory policy, we train the agent to decide what should be forgotten, stored episodically, or stored semantically.
 
 The full technical breakdown is available on the related [research page](/research/explicit-memory).
 
@@ -41,7 +43,7 @@ The full technical breakdown is available on the related [research page](/resear
 
 Our first paper showed that explicit episodic and semantic memory could outperform simpler alternatives, but its policies were still handcrafted. That made the result promising, but incomplete. We still needed to answer a harder question: can an agent **learn** how to manage explicit memory rather than rely on rules we wrote ourselves?
 
-Explicit Memory answers that question with **reinforcement learning** in **RoomEnv-v1**, a more demanding version of our environment. The agent now observes events, stores them in short-term memory, and learns which items should be routed into episodic or semantic long-term memory to maximize future reward.
+Explicit Memory answers that question with **reinforcement learning** in **[RoomEnv-v1](https://github.com/humemai/room-env)**, a more demanding version of our environment. The agent now observes events, stores them in short-term memory, and learns which items should be routed into episodic or semantic long-term memory to maximize future reward.
 
 ## Why we kept the memory explicit
 

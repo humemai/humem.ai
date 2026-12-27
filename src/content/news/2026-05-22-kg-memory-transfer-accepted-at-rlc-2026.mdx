@@ -21,7 +21,7 @@ resources:
   - label: 'View GitHub'
     href: 'https://github.com/humemai/kg-memory-transfer'
   - label: 'Visit RLC 2026'
-    href: 'https://rl-conference.cc/'
+    href: 'https://rl-conference.cc/2026/'
 tags:
   - 'HumemAI'
   - 'RLC 2026'
@@ -31,9 +31,11 @@ tags:
   - 'AI Research'
 ---
 
+**Update, 27 December 2026:** the paper is in the [Reinforcement Learning Journal](https://rlj.cs.umass.edu/2026/papers/Paper42.html).
+
 ## Our KG Memory Transfer paper has been accepted at RLC 2026
 
-Our paper **Short-Term-to-Long-Term Memory Transfer for Knowledge Graphs under Partial Observability** has been accepted at **RLC 2026**, the [Reinforcement Learning Conference](https://rl-conference.cc/).
+Our paper **[Short-Term-to-Long-Term Memory Transfer for Knowledge Graphs under Partial Observability](https://arxiv.org/abs/2605.22142)** has been accepted at **RLC 2026**, the [Reinforcement Learning Conference](https://rl-conference.cc/2026/).
 
 The paper is also now part of the broader [KG Memory Transfer research page](/research/kg-memory-transfer), where we explain the method, results, and implementation context in more detail.
 
@@ -41,7 +43,7 @@ The paper is also now part of the broader [KG Memory Transfer research page](/re
 
 This work studies a specific memory problem inside partially observable reinforcement learning: when short-term symbolic observations arrive under memory constraints, which facts should be transferred into long-term memory and which should be dropped?
 
-Our approach treats that decision as an explicit **keep/drop** policy over knowledge-graph facts. Rather than hiding consolidation inside a latent recurrent state, the method keeps transfer decisions inspectable at the level of individual triples. That makes the learned behavior easier to analyze while still improving downstream question answering in the RoomKG setting.
+Our approach treats that decision as an explicit **keep/drop** policy over knowledge-graph facts. Rather than hiding consolidation inside a latent recurrent state, the method keeps transfer decisions inspectable at the level of individual triples. That makes the learned behavior easier to analyze while still improving downstream question answering in the [RoomKG](/research/roomkg-baselines) setting.
 
 ## What it shows
 

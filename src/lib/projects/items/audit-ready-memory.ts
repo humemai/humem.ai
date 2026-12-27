@@ -47,9 +47,9 @@ export const auditReadyMemory: Project = {
         eyebrow: "What it is",
         title: "A memory for AI agents that keeps a log.",
         body: [
-          "Audit-Ready Memory is a Python library. It keeps an AI agent's memory as an append-only log of events in an embedded ArcadeDB database, on your own machine, with no server. Every write, every read, and every removal is an event. So you can see what the memory held, what a model was shown, and what was removed, when, and why.",
+          "Audit-Ready Memory is a Python library. It keeps an AI agent's memory as an append-only log of events in an embedded [ArcadeDB](/software/arcadedb) database, on your own machine, with no server. Every write, every read, and every removal is an event. So you can see what the memory held, what a model was shown, and what was removed, when, and why.",
           "There are four kinds of event: a message (one turn of a conversation), a document (text that someone brought), a recall (a search, with the items it returned), and a deletion (a tombstone with a required reason). A deleted item never reaches a model's context again, but it stays in the log.",
-          "The [research page](/research/audit-ready-memory) explains the design, how it is checked, and what is still open. The library is open source under the MIT license.",
+          "The [research page](/research/audit-ready-memory) explains the design, how it is checked, and what is still open. The library is open source under the [MIT license](https://github.com/humemai/audit-ready-memory/blob/main/LICENSE).",
         ],
       },
       {
@@ -58,7 +58,7 @@ export const auditReadyMemory: Project = {
         eyebrow: "Install",
         title: "Add it with uv.",
         body: [
-          "It needs Python 3.11 or newer. The database is embedded, so there is no server to run. It is no longer published to PyPI: the project there is archived and holds only 0.0.2, from 14 August 2026. Add it from the repository:",
+          "It needs Python 3.11 or newer. The database is embedded, so there is no server to run. It is no longer published to [PyPI](https://pypi.org/project/audit-ready-memory/): the project there is archived and holds only 0.0.2, from 14 August 2026. Add it from the repository:",
           "~~~bash\nuv add git+https://github.com/humemai/audit-ready-memory\n~~~",
           "That adds the main branch, which has more than 0.0.2: the memory stored as a graph, keep times that searches obey, and read-only Cypher queries. To run the demo or the tests, work from a clone:",
           "~~~bash\ngit clone https://github.com/humemai/audit-ready-memory\ncd audit-ready-memory\nuv sync\n~~~",
@@ -73,7 +73,7 @@ export const auditReadyMemory: Project = {
         body: [
           example,
           "That prints `[0, 1]`, then `[1]`, then `3 anna asked to remove her phone number`, then `5 events`. The first search finds both messages. After the deletion, the search no longer returns Anna's message, and the replay names the tombstone that removed it (event 3) with its reason. Both searches are in the log too, so it holds five events. The database engine also prints its own log lines.",
-          `\`memory.events()\` reads the whole history, by kind, conversation, or \`seq\` range, and \`memory.replay(up_to_seq=n)\` rebuilds the state as it stood after event \`n\`. On the main branch, \`memory.expire()\` records what has passed its keep time, and \`memory.query()\` runs read-only Cypher, for example to find every read that used one item. [The API reference](${auditReadyMemoryBlob("docs/reference/api.md")}) lists every call.`,
+          `\`memory.events()\` reads the whole history, by kind, conversation, or \`seq\` range, and \`memory.replay(up_to_seq=n)\` rebuilds the state as it stood after event \`n\`. On the main branch, \`memory.expire()\` records what has passed its keep time, and \`memory.query()\` runs read-only [Cypher](https://opencypher.org/), for example to find every read that used one item. [The API reference](${auditReadyMemoryBlob("docs/reference/api.md")}) lists every call.`,
         ],
       },
       {
@@ -82,8 +82,8 @@ export const auditReadyMemory: Project = {
         eyebrow: "Demo",
         title: "A demo app to try it.",
         body: [
-          "A Streamlit app shows a small group that chats with each other and with an AI assistant, and shares documents, on top of the memory. You can then check what the assistant was shown and what was removed and why, and move a replay slider back in time. It comes with two made-up examples to load.",
-          `It runs from a clone, and [the demo guide](${auditReadyMemoryBlob("docs/guide/demo.md")}) gives the command. Without an OpenRouter key it still runs: browsing, the audit log, replay, and deletion all work, and only the AI chat is off. With a key, the memory stays on your machine, but the text it recalls for the chat is sent to OpenRouter.`,
+          "A [Streamlit](https://streamlit.io/) app shows a small group that chats with each other and with an AI assistant, and shares documents, on top of the memory. You can then check what the assistant was shown and what was removed and why, and move a replay slider back in time. It comes with two made-up examples to load.",
+          `It runs from a clone, and [the demo guide](${auditReadyMemoryBlob("docs/guide/demo.md")}) gives the command. Without an [OpenRouter](https://openrouter.ai/) key it still runs: browsing, the audit log, replay, and deletion all work, and only the AI chat is off. With a key, the memory stays on your machine, but the text it recalls for the chat is sent to OpenRouter.`,
         ],
       },
       {
@@ -94,7 +94,7 @@ export const auditReadyMemory: Project = {
         body: [
           "**Released.** 0.0.2, from 14 August 2026: the append-only log, replay, tombstone deletion, keyword search, and an optional assistant. Its PyPI project is now archived, and later releases are not published there.",
           `**Main branch.** The graph, keep times, read-only Cypher, a benchmark set with a documented input and output, timed on one machine against limits set beforehand ([the results](/research/audit-ready-memory#measured)), and [a hosting guide](${auditReadyMemoryBlob("docs/guide/hosting.md")}) for running the demo on a server. Not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
-          "**Tested.** GitHub Actions runs the tests, the benchmark set, and the examples on Python 3.11 and 3.14 for every push and pull request.",
+          "**Tested.** [GitHub Actions](https://github.com/humemai/audit-ready-memory/actions) runs the tests, the benchmark set, and the examples on Python 3.11 and 3.14 for every push and pull request.",
           `**Limits.** A deletion hides an item from every read but does not erase it from disk. Search matches words only. One process writes at a time. There is no encryption on disk, and the log is not tamper-evident. [The limitations](${auditReadyMemoryBlob("docs/guide/limitations.md")}) say more.`,
         ],
       },

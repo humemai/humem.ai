@@ -14,9 +14,9 @@ export const kgMemoryTransfer: Project = {
         eyebrow: "Overview",
         title: "Turn short-term symbolic observations into a selective long-term memory problem.",
         body: [
-          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Vincent Francois-Lavet](http://vincent.francois-l.be/), and [Michael Cochez](https://www.cochez.nl/).`,
-          "KG Memory Transfer follows directly from RoomKG Baselines, but it asks a different question. Once an agent already has an explicit temporal knowledge-graph memory, the next problem is not only how to query that memory, but which newly observed symbolic facts should be transferred into it in the first place.",
-          "We treat consolidation as the main learning problem. Each locally observed RDF triple is a short-term candidate that can either be kept or dropped before long-term insertion. That keeps the memory contents explicit and inspectable while making transfer itself the object of study rather than a hidden systems detail.",
+          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Vincent Francois-Lavet](https://vincent.francois-l.be/), and [Michael Cochez](https://www.cochez.nl/). Published in the [Reinforcement Learning Journal](https://rlj.cs.umass.edu/2026/papers/Paper42.html), for [RLC 2026](https://rl-conference.cc/2026/).`,
+          "KG Memory Transfer follows directly from [RoomKG Baselines](/research/roomkg-baselines), but it asks a different question. Once an agent already has an explicit temporal knowledge-graph memory, the next problem is not only how to query that memory, but which newly observed symbolic facts should be transferred into it in the first place.",
+          "We treat consolidation as the main learning problem. Each locally observed [RDF](https://www.w3.org/RDF/) triple is a short-term candidate that can either be kept or dropped before long-term insertion. That keeps the memory contents explicit and inspectable while making transfer itself the object of study rather than a hidden systems detail.",
           {
             type: "figureGrid",
             columns: 2,
@@ -85,7 +85,7 @@ $$
 $$
 
 where $\\ell$ is the number of matched pairs used in that transition. This is what makes the keep-drop policy trainable even though short-term memory size changes from step to step.`,
-          "The experiments focus on a controlled setting at long-term memory capacity 128. We evaluate symbolic temporal-RDF baselines such as Always-Transfer, Novel-Only, and Random-Transfer ($p=0.5$), compare them against end-to-end LSTM and Transformer baselines, and then study learned DQN temporal-RDF transfer policies with GCN, R-GCN, and StarE-GNN encoders under local and global transfer variants.",
+          "The experiments focus on a controlled setting at long-term memory capacity 128. We evaluate symbolic temporal-RDF baselines such as Always-Transfer, Novel-Only, and Random-Transfer ($p=0.5$), compare them against end-to-end [LSTM](https://doi.org/10.1162/neco.1997.9.8.1735) and [Transformer](https://arxiv.org/abs/1706.03762) baselines, and then study learned [DQN](https://doi.org/10.1038/nature14236) temporal-RDF transfer policies with [GCN](https://arxiv.org/abs/1609.02907), [R-GCN](https://arxiv.org/abs/1703.06103), and [StarE](https://arxiv.org/abs/2009.10847)-GNN encoders under local and global transfer variants.",
         ],
       },
       {
@@ -128,7 +128,7 @@ class="editorial-image-compact"
         eyebrow: "Takeaways",
         title: "Explicit keep-drop transfer decisions improve graph-structured long-term memory.",
         body: [
-          "We study one specific mechanism inside partially observable temporal knowledge-graph memory: short-term-to-long-term transfer. Instead of relying on fixed symbolic heuristics or opaque latent-state updates, we learn explicit keep-drop decisions for each observed triple under memory constraints while keeping those decisions auditable at fact level.",
+          "We study one specific mechanism inside partially observable temporal knowledge-graph memory: short-term-to-long-term transfer. Instead of relying on fixed symbolic heuristics or opaque latent-state updates, we learn explicit keep-drop decisions for each observed triple under memory constraints while keeping those decisions auditable at fact level. The next paper, [RoomKG Meta-Policies](/research/roomkg-meta-policies), learns which memory rule to apply.",
           "The central result is that this explicit transfer policy improves question answering over both symbolic and neural baselines in the controlled RoomKG setting at memory capacity 128, while also revealing why it works: the agent preferentially retains navigation-relevant and query-relevant facts and drops many lower-value candidates.",
         ],
       },
