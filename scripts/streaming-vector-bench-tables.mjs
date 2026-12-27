@@ -1,6 +1,6 @@
 // Turns the findings and the two result tables of the streaming-vector-bench README into the JSON that the research page
 // reads. The findings are the list under "### What stands out", so they change together with the tables.
-// The tables sit between <!-- table:100k --> or <!-- table:1m --> and <!-- /table -->.
+// The README gives peak memory. The full tables in docs/results.md also give memory after the stream ends.
 //
 //     node scripts/streaming-vector-bench-tables.mjs <path to the benchmark's README.md>
 //
@@ -55,24 +55,57 @@ function initialChecksOnly(size, columns, rows) {
   return keys;
 }
 
-const sizes = {};
-for (const size of ["100k", "1m"]) {
-  const block = text.match(new RegExp(`<!-- table:${size} -->\\n([\\s\\S]*?)<!-- /table -->`));
-  if (!block) throw new Error(`no table:${size} block in ${readme}`);
+function readTable(source, label) {
+  const block = source.match(new RegExp(`<!-- ${label} -->\\n([\\s\\S]*?)<!-- /table -->`));
+  if (!block) throw new Error(`Missing benchmark table: ${label}`);
   const [columns, rule, ...rows] = block[1]
     .trim()
     .split("\n")
     .map((line) => {
-      if (!/^\|.*\|$/.test(line)) throw new Error(`table:${size}: a row without its outer pipes: ${line.slice(0, 40)}`);
+      if (!/^\|.*\|$/.test(line)) throw new Error(`${label}: a row without its outer pipes: ${line.slice(0, 40)}`);
       return line
         .slice(1, -1)
         .split("|")
         .map((cell) => cell.replaceAll("\u00a0", " ").trim());
     });
-  if (!rule?.every((cell) => cell === "---") || !rows.length) throw new Error(`table:${size} holds no table`);
+  if (!rule?.every((cell) => cell === "---") || !rows.length) throw new Error(`${label} holds no table`);
   for (const row of rows) {
-    if (row.length !== columns.length) throw new Error(`table:${size}: a row of ${row[0]} has ${row.length} cells`);
+    if (row.length !== columns.length) throw new Error(`${label}: a row of ${row[0]} has ${row.length} cells`);
   }
+  if (new Set(columns).size !== columns.length || !columns.includes("library")) {
+    throw new Error(`${label}: duplicate columns or missing library column`);
+  }
+  return { columns, rows };
+}
+
+// The full tables are sorted separately for each test. Match by library and take the median before the range.
+const full = readFileSync(join(dirname(readme), "docs", "results.md"), "utf8").replaceAll("\r\n", "\n");
+function addEndMemory(size, test, title, columns, rows) {
+  const label = `full:${size}-${test}`;
+  const detail = readTable(full, label);
+  const library = detail.columns.indexOf("library");
+  const end = detail.columns.indexOf("memory at the end, freed memory returned (MiB)");
+  const peak = detail.columns.indexOf("peak memory in use (MiB)");
+  const shortPeak = columns.indexOf(`${title}: peak memory (MiB)`);
+  if ([peak, end, shortPeak].includes(-1)) throw new Error(`${label}: missing memory column`);
+  const byName = new Map(detail.rows.map((row) => [row[library], row]));
+  if (byName.size !== detail.rows.length) throw new Error(`${label}: duplicate library`);
+  for (const row of rows) {
+    const name = row[columns.indexOf("library")];
+    const record = byName.get(name);
+    if (!record || record[peak].split(" (")[0] !== row[shortPeak]) throw new Error(`${label}: check peak for ${name}`);
+    row.push(record[end].split(" (")[0]);
+    byName.delete(name);
+  }
+  if (byName.size) throw new Error(`${label}: unmatched libraries`);
+  columns.push(`${title}: end memory (MiB)`);
+}
+
+const sizes = {};
+for (const size of ["100k", "1m"]) {
+  const { columns, rows } = readTable(text, `table:${size}`);
+  addEndMemory(size, "write", "write-heavy", columns, rows);
+  addEndMemory(size, "aging", "sliding window", columns, rows);
   sizes[size] = {
     initialOnly: initialChecksOnly(size, columns, rows),
     columns,

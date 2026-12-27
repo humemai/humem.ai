@@ -27,7 +27,7 @@ While no run is published (`src/data/dbbench/` is empty), `/research/mmdbbench` 
 
 ## Streaming Vector Bench payload
 
-The result tables on `/research/streaming-vector-bench` come from `src/data/streaming-vector-bench.json`, generated from the two tables of the benchmark's README ([humemai/streaming-vector-bench](https://github.com/humemai/streaming-vector-bench)). To refresh it: `node scripts/streaming-vector-bench-tables.mjs <path to that README.md>`. A missing value shows as "no result". The page's text is in `src/lib/projects/items/streaming-vector-bench.ts`.
+The result tables on `/research/streaming-vector-bench` come from `src/data/streaming-vector-bench.json`, generated from the benchmark's README and the four full tables in `docs/results.md` ([humemai/streaming-vector-bench](https://github.com/humemai/streaming-vector-bench)). To refresh it: `node scripts/streaming-vector-bench-tables.mjs <path to that README.md>`. A missing value shows as "no result". The page's text is in `src/lib/projects/items/streaming-vector-bench.ts`.
 
 Use a checkout with the published `results/` beside the README. The generator checks early stops against the recorded checkpoints so the page can distinguish initial recall from recall during writes. If a new warning appears, handle it in the generator and page before refreshing. Keep citations inline in the related work section.
 

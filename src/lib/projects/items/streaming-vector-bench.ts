@@ -37,15 +37,15 @@ function withLibraryLinks(text: string) {
 }
 
 // The columns of the generated table that the page shows, with shorter titles. The full tables have the rest.
-const shown = [
+const shown: [name: string, title: string, second?: string][] = [
   ["library", "Library"],
   ["vector form", "Vector form"],
   ["write-heavy: lowest recall@10", "Write-heavy: lowest recall"],
   ["sliding window: lowest recall@10", "Sliding window: lowest recall"],
   ["write-heavy: search p99 with waits (ms)", "Write-heavy: search p99 (ms)"],
   ["sliding window: search p99 with waits (ms)", "Sliding window: search p99 (ms)"],
-  ["write-heavy: peak memory (MiB)", "Write-heavy: peak memory (MiB)"],
-  ["sliding window: peak memory (MiB)", "Sliding window: peak memory (MiB)"],
+  ["write-heavy: peak memory (MiB)", "Write-heavy: memory, peak / end (MiB)", "write-heavy: end memory (MiB)"],
+  ["sliding window: peak memory (MiB)", "Sliding window: memory, peak / end (MiB)", "sliding window: end memory (MiB)"],
   ["load time (s)", "Initial build (s)"],
 ];
 
@@ -77,31 +77,38 @@ function best(size: keyof typeof results.sizes, name: string) {
 }
 
 function table(size: keyof typeof results.sizes, caption: string): ProjectEditorialBodyBlock {
-  const indexes = shown.map(([name]) => column(size, name));
-  const bests = shown.map(([name]) => best(size, name));
-  const cell = (row: string[], i: number) => {
-    const text = row[indexes[i]];
-    if (shown[i][0] === "library") {
-      if (!libraries[text]) throw new Error(`streaming-vector-bench: no name for "${text}"`);
-      return libraries[text][0];
-    }
-    const name = shown[i][0];
-    if (name.endsWith(": lowest recall@10")) {
-      const test = name.split(":")[0];
-      const library = row[column(size, "library")];
-      const initialOnly: readonly string[] = results.sizes[size].initialOnly;
-      if (initialOnly.includes(`${library}:${test}`)) return `${text} ‡`;
-      if (row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}: could not keep up`))) {
-        return `${text} †`;
+  const format = (name: string) => {
+    const index = column(size, name);
+    const top = best(size, name);
+    return (row: string[]) => {
+      const text = row[index];
+      if (name === "library") {
+        if (!libraries[text]) throw new Error(`streaming-vector-bench: no name for "${text}"`);
+        return libraries[text][0];
       }
-    }
-    return figure(text) === bests[i] && competes(size, name, row) ? `**${text}**` : text;
+      if (name.endsWith(": lowest recall@10")) {
+        const test = name.split(":")[0];
+        const library = row[column(size, "library")];
+        const initialOnly: readonly string[] = results.sizes[size].initialOnly;
+        if (initialOnly.includes(`${library}:${test}`)) return `${text} ‡`;
+        if (row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}: could not keep up`))) {
+          return `${text} †`;
+        }
+      }
+      return figure(text) === top && competes(size, name, row) ? `**${text}**` : text;
+    };
   };
+  const cells = shown.map(([name, , second]) => {
+    const first = format(name);
+    if (!second) return first;
+    const last = format(second);
+    return (row: string[]) => `${first(row)}\u00a0/\u00a0${last(row)}`;
+  });
   return {
     type: "paperTable",
     caption: `${caption} † At least one run stopped early in this test. ‡ Every run stopped before the first recall check after writes began, so only initial recall is shown.`,
     columns: shown.map(([, title]) => title),
-    rows: results.sizes[size].rows.map((row) => indexes.map((_, i) => cell(row, i))),
+    rows: results.sizes[size].rows.map((row) => cells.map((cell) => cell(row))),
   };
 }
 
@@ -163,7 +170,7 @@ export const streamingVectorBench: Project = {
             ],
             wrapLast: true,
           },
-          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** Every library's peak memory and initial build time stand in the same table as its recall and search time.\n- **Figures, not a verdict.** The tables give what was measured, also when a library falls behind. You decide what is good enough for your use.",
+          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** The tables show peak and end memory alongside build time, recall, and search time.\n- **Figures, not a verdict.** The tables give what was measured, also when a library falls behind. You decide what is good enough for your use.",
           "We found no other study that runs this many published libraries through the same adds, updates, and deletes, and also reports memory. Others go further in size (up to a billion vectors) and in the number of data sets.",
         ],
       },
@@ -175,8 +182,9 @@ export const streamingVectorBench: Project = {
         body: [
           "All libraries receive the same 32-bit vectors and queries. Recall@10 is the fraction of the ten true nearest neighbors a search finds, measured against those originals. We choose the lowest search effort that reaches 0.97 on separate queries after the initial build. **Lowest recall** is the worst checkpoint reached in each run, including the initial check.",
           `**Vector form** describes the search index. It stays the same across runs for each library. Some libraries also keep the originals. Where available, we try 8-bit storage first and use a wider format if the library cannot reach the target. [See the formats and why they differ](${docs}/libraries.md).`,
-          "**Initial build** measures how long it takes to ingest and index the starting vectors from memory in the write-heavy test. **Peak memory** excludes the test driver’s input buffer. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
-          `Each figure is the median of three runs, or five under the [repeat rule](${docs}/method.md#repeats). If an operation finishes more than 30 seconds late, the run stops. Its measurements up to that point still count. **Bold** marks the best median among libraries that finished every run of that test. The FAISS scan is a reference only.`,
+          "**Initial build** measures how long it takes to ingest and index the starting vectors from memory in the write-heavy test. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
+          "**Memory (peak / end)** shows the highest memory use we recorded and how much remained resident with the index still open. At the end of the stream, or at an early stop, we ask the C allocator to return unused memory before taking the second reading. Both figures subtract the test driver’s baseline. They include runtime overhead. For Lucene and JVector, this includes resident Java heap pages, even if they hold no live objects. The C allocator cannot release those pages.",
+          `Each figure is the median of three runs, or five under the [repeat rule](${docs}/method.md#repeats). If an operation finishes more than 30 seconds late, the run stops. Its measurements up to that point still count. **Bold** marks the best median among libraries that finished every run of that test. We compare peak and end memory separately. The FAISS scan is a reference only.`,
           `[Full tables](${docs}/results.md) and [individual runs](${repo}/tree/main/results) are available in [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
           withLibraryLinks(results.findings),
           table("100k", "100,000 vectors."),
@@ -203,7 +211,7 @@ export const streamingVectorBench: Project = {
         title: "What is equal, what is not, and the machine.",
         body: [
           "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own [default settings](https://github.com/humemai/streaming-vector-bench/blob/main/kit/settings.tsv). We add two runs if the first three disagree on a preset check, such as whether the stream finished or search p99 exceeded 100 ms.",
-          "[Not everything is equal](https://github.com/humemai/streaming-vector-bench/blob/main/docs/fairness.md). RaBitQ-Library needs the original vectors for rebuilds, so we count them in its memory even though the driver holds them. We wrote the [adapters](https://github.com/humemai/streaming-vector-bench/tree/main/adapters) that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Some libraries run on a Java virtual machine, and their memory mostly shows the heap they were given. Several runs share the machine at once.",
+          "[Not everything is equal](https://github.com/humemai/streaming-vector-bench/blob/main/docs/fairness.md). RaBitQ-Library needs the original vectors for rebuilds, so we count them in its memory even though the driver holds them. We wrote the [adapters](https://github.com/humemai/streaming-vector-bench/tree/main/adapters) that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Several runs share the machine at once.",
           "All runs are on [one machine](https://github.com/humemai/streaming-vector-bench/blob/main/docs/machine.md): an Intel Core Ultra 7 265 with 8 performance cores and 12 efficiency cores, 62 GiB of memory, a solid state disk, and Ubuntu 26.04.1 LTS.",
         ],
       },

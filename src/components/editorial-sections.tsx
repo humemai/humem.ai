@@ -422,7 +422,7 @@ export function EditorialPaperTable({
                     data-label={columns[index + 1]}
                     className={wrapLast && index + 2 === row.length ? styles.benchmarkWrap : undefined}
                   >
-                    {paperCell(cell)}
+                    <span>{paperCell(cell)}</span>
                   </td>
                 ))}
               </tr>
