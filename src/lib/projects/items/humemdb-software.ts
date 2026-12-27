@@ -1,10 +1,11 @@
 import type { Project } from "../types";
 import { humemdbDocsUrl, humemdbRepoUrl } from "../shared";
 
-// The software page of HumemDB: what it is, how to install it, an example, and what the latest release does. The research
-// is on humemdb.ts. The text follows the documentation of release 0.8.1 (docs/index.md, docs/limits.md and docs/cypher.md
-// at the tag 0.8.1). The two Python blocks are one program, which was run on the package from PyPI, and each comment
-// under a print is what it printed.
+// The software page of HumemDB: what it is, how to install it, an example, how to share a file, and what the latest
+// release does. The research is on humemdb.ts. The text follows the documentation of release 0.9.0 (docs/index.md,
+// docs/limits.md, docs/cypher.md and docs/server.md at the tag 0.9.0). The first two Python blocks are one program, and
+// the block about the server is another. Both were run on the package from PyPI, and each comment under a print is what
+// it printed.
 const docs = (page: string) => `${humemdbDocsUrl}latest/${page}/`;
 
 export const humemdbSoftware: Project = {
@@ -20,7 +21,7 @@ export const humemdbSoftware: Project = {
         eyebrow: "What it is",
         title: "A database inside your program, for an agent's memory.",
         body: [
-          "HumemDB is an embedded database: it runs inside your Python or Rust program, and there is no server to start. It keeps everything in one [SQLite](https://sqlite.org/) file, and it answers two languages over the same tables, SQL and [Cypher](https://opencypher.org/), the language for questions about a graph.",
+          "HumemDB is an embedded database: it runs inside your Python or Rust program, and there is no server to start unless you want one. It keeps everything in one [SQLite](https://sqlite.org/) file, and it answers two languages over the same tables, SQL and [Cypher](https://opencypher.org/), the language for questions about a graph.",
           "An agent's memory needs several kinds of data at once: facts in tables, links between people and things, notes to search by their words, and embeddings to search by their meaning. HumemDB holds all of them in the same file and changes them in the same transactions, so they cannot drift apart.",
           "HumemDB ships its own SQLite, and the Python package has [DuckDB](https://duckdb.org/) inside too. SQLite runs every write. A heavy read, such as a sum over a whole table, can run on a DuckDB copy that HumemDB keeps beside the file. HumemDB picks the engine itself, and only where the answer is SQLite's answer.",
         ],
@@ -99,7 +100,27 @@ words = conn.cypher("""
 print(words.data())
 # [{'body': 'takes the night train'}]
 ~~~`,
-          `A vector search over a large table reads a small part of the rows, so it is approximate and can miss one. [The documentation](${docs("cypher")}#exact-or-approximate) says when a search is exact.`,
+          `A vector search over a large table reads a small part of the rows, so it is approximate and can miss one. An index can also keep its vectors at half the size. [The documentation](${docs("cypher")}#exact-or-approximate) says when a search is exact.`,
+        ],
+      },
+      {
+        id: "share",
+        navLabel: "Share",
+        eyebrow: "Share",
+        title: "Let several programs and agents share one file.",
+        body: [
+          "One command starts a small server for a file. It listens on your own machine and prints the token that a program needs to connect.",
+          "~~~bash\nuv run humemdb serve memory.db\n~~~",
+          "In Python, give `connect` the server's address where you gave it a file. `execute` and `cypher` stay the same, and `batch` runs several statements as one transaction.",
+          `~~~python
+import humemdb
+
+# HUMEMDB_TOKEN holds the token of the server
+conn = humemdb.connect("http://127.0.0.1:8080")
+print(conn.cypher("MATCH (p:person) RETURN p.name AS name").data())
+# [{'name': 'Ada'}, {'name': 'Grace'}]
+~~~`,
+          `Other languages use HTTP with JSON. Agents such as Claude Code and Codex connect through [MCP](https://modelcontextprotocol.io/), and a second token lets an agent read and never write. The server also comes as a container and as a program without Python. [The server's documentation](${docs("server")}) has the setup for each.`,
         ],
       },
       {
@@ -108,9 +129,9 @@ print(words.data())
         eyebrow: "Status",
         title: "An early release.",
         body: [
-          "The latest release is 0.8.1. HumemDB is young, and its API will still change. Read [the changes](https://github.com/humemai/humemdb/blob/main/CHANGELOG.md) before you upgrade.",
+          "The latest release is 0.9.0. HumemDB is young, and its API will still change. Read [the changes](https://github.com/humemai/humemdb/blob/main/CHANGELOG.md) before you upgrade.",
           `Its Cypher is a part of the language: reads, \`CREATE\`, \`MERGE\`, \`SET\`, \`REMOVE\`, \`DELETE\`, and the commands for tables, indexes, and constraints. Anything else is refused, and the message names what to do about it. [Cypher support](${docs("cypher")}) lists what runs, and [Limits](${docs("limits")}) says what the database does not do.`,
-          "A HumemDB file is a normal SQLite file. You can open an existing SQLite database with HumemDB, and other programs can read a HumemDB file, but only HumemDB should write to it. Writes run one at a time. A small server, so that several programs can share one file, is being built.",
+          "A HumemDB file is a normal SQLite file. You can open an existing SQLite database with HumemDB, and other programs can read a HumemDB file, but only HumemDB should write to it. Writes run one at a time.",
           "How we decided all this, and how the answers are checked, is on the [HumemDB research page](/research/humemdb).",
         ],
       },
