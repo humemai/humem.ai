@@ -5,7 +5,8 @@
 //     node scripts/streaming-vector-bench-tables.mjs <path to the benchmark's README.md>
 //
 // Cells are copied as they are. A missing value ("none", "no result", or an empty cell) becomes "no result", never 0.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const OUT = new URL("../src/data/streaming-vector-bench.json", import.meta.url);
 const [readme] = process.argv.slice(2);
@@ -17,6 +18,42 @@ const section = text.match(/^### What stands out\n\n([\s\S]*?)\n\n(.+)\n\n#/m);
 const findings = section?.[1];
 if (!findings?.split("\n").every((line) => line.startsWith("- ")) || section[2].startsWith("- "))
   throw new Error(`"### What stands out" in ${readme} is not a list of one-line findings with one paragraph after it`);
+
+// The summary tells us which tests stopped early. Only the raw checkpoints tell us whether recall
+// was ever measured after the initial build. Use the published result folders, including replacement runs.
+const results = join(dirname(readme), "results");
+const folders = readdirSync(results);
+function initialChecksOnly(size, columns, rows) {
+  const keys = [];
+  for (const row of rows) {
+    const library = row[columns.indexOf("library")];
+    const notes = row[columns.indexOf("notes")];
+    // The benchmark writes "none" for a completed row. Missing status must not silently imply completion.
+    if (!notes || notes === "no result") throw new Error(`table:${size}: missing run notes for ${library}`);
+    if (notes === "none") continue;
+    const counts = row[columns.indexOf("runs")].split(" + ").map(Number);
+    for (const note of notes.split("; ")) {
+      const match = /^(write-heavy|sliding window): could not keep up, stopped early(?: \(\d+ of \d+ runs\))?$/.exec(
+        note,
+      );
+      if (!match) throw new Error(`Handle this warning before refreshing the page: ${note}`);
+      const write = match[1] === "write-heavy";
+      const prefix = `${library.replace(/ \(reference\)$/, "")}-${size}-${write ? "write" : "aging"}-r`;
+      const runs = folders.filter((f) => f.startsWith(prefix) && /^\d+$/.test(f.slice(prefix.length)));
+      if (!runs.length || runs.length !== counts[write ? 0 : 1]) throw new Error(`Check published runs for ${prefix}`);
+      const initial = runs.map((run) => {
+        const lines = readFileSync(join(results, run, "result.jsonl"), "utf8")
+          .trim()
+          .split("\n");
+        const { checkpoints } = JSON.parse(lines.at(-1));
+        if (checkpoints[0]?.op !== 0) throw new Error(`Missing initial checkpoint in ${run}`);
+        return checkpoints.length === 1;
+      });
+      if (initial.every(Boolean)) keys.push(`${library}:${match[1]}`);
+    }
+  }
+  return keys;
+}
 
 const sizes = {};
 for (const size of ["100k", "1m"]) {
@@ -33,10 +70,13 @@ for (const size of ["100k", "1m"]) {
         .map((cell) => cell.replaceAll("\u00a0", " ").trim());
     });
   if (!rule?.every((cell) => cell === "---") || !rows.length) throw new Error(`table:${size} holds no table`);
+  for (const row of rows) {
+    if (row.length !== columns.length) throw new Error(`table:${size}: a row of ${row[0]} has ${row.length} cells`);
+  }
   sizes[size] = {
+    initialOnly: initialChecksOnly(size, columns, rows),
     columns,
     rows: rows.map((row) => {
-      if (row.length !== columns.length) throw new Error(`table:${size}: a row of ${row[0]} has ${row.length} cells`);
       // "none" is a real answer in "notes" and a missing value anywhere else.
       return row.map((cell, i) => (cell === "" || (cell === "none" && columns[i] !== "notes") ? "no result" : cell));
     }),
