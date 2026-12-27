@@ -103,6 +103,7 @@ export const streamingVectorBench: Project = {
         body: [
           "**Write-heavy:** mostly adds, updates, and deletes, with a few searches between them; it runs on performance cores.",
           "**Sliding window:** a collection of constant size whose oldest rows give way to new ones, with some updates and one burst of deletes halfway; it runs on the slower efficiency cores.",
+          "An update gives a stored row a new vector under the same id. In the write-heavy test it is the vector of another text. In the sliding window it is the old vector moved 10 to 30% of the way toward the vector of another text, as after an edit.",
           "So compare libraries within a test, not the times of one test with those of the other.",
           "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers (Cohere embeddings of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
         ],
