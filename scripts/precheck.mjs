@@ -11,7 +11,7 @@
  *   2. every URL in scripts/legacy-urls.json answers 308 to its new page in
  *      one hop, and that page answers 200
  *   3. every URL in the sitemap answers 200, and the sitemap lists no /projects
- *   4. the six test devices in docs/design/test-devices.md, every sitemap page in
+ *   4. the six devices in docs/design/test-devices.md, affected pages on content PRs or every sitemap page in
  *      light and the core pages also in dark: no horizontal overflow, no console
  *      errors, cards on the index pages, one h1, no broken image, an alt on every
  *      image, and no illustration or figure cropped by the box it is shown in
@@ -25,6 +25,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
+import { affectedPages, modifiedFiles } from "./precheck-scope.mjs";
 
 // A free port chosen by the OS for this run, so a server left behind by an earlier run can never be the one that answers.
 const PORT = await new Promise((resolve, reject) => {
@@ -133,17 +134,35 @@ console.log("\n== sitemap");
 const sitemap = await (await get("/sitemap.xml")).text();
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname || "/");
 if (paths.length < 10) fail(`sitemap lists only ${paths.length} URLs`);
+const html = new Map();
 for (const path of paths) {
   if (path.startsWith("/projects")) fail(`sitemap lists ${path}`);
   const res = await get(path);
+  if (process.env.PRECHECK_BASE) html.set(path, await res.text());
   if (res.status !== 200) fail(`${path}: answered ${res.status}, want 200`);
 }
 console.log(`  ${paths.length} sitemap URLs checked`);
 
 console.log("\n== devices, light and dark");
+let selected = [];
+if (process.env.PRECHECK_BASE) {
+  try {
+    const files = modifiedFiles(process.env.PRECHECK_BASE);
+    // This core page can be absent from the sitemap while the benchmark is unlisted.
+    if (files.some((file) => file.startsWith("public/")) && !html.has("/research/mmdbbench")) {
+      const response = await get("/research/mmdbbench");
+      if (!response.ok) throw new Error("Cannot check MMDBBench image references");
+      html.set("/research/mmdbbench", await response.text());
+    }
+    selected = await affectedPages(files, html);
+  } catch (error) {
+    console.warn("Cannot determine affected pages. Running all browser checks.", error);
+  }
+}
+console.log(selected.length ? `  affected pages: ${selected.join(", ")}` : "  full browser suite");
 const render = spawnSync(
   "uv",
-  ["run", "--no-project", "--with", "playwright==1.66.0", "python", "scripts/precheck-render.py", BASE],
+  ["run", "--no-project", "--with", "playwright==1.66.0", "python", "scripts/precheck-render.py", BASE, ...selected],
   { stdio: "inherit", env },
 );
 if (render.status !== 0) fail("the rendered check failed");
