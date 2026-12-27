@@ -14,7 +14,7 @@ export const kgMemoryTransfer: Project = {
         eyebrow: "Overview",
         title: "Turn short-term symbolic observations into a selective long-term memory problem.",
         body: [
-          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Vincent Francois-Lavet](https://vincent.francois-l.be/), and [Michael Cochez](https://www.cochez.nl/). Published in the [Reinforcement Learning Journal](https://rlj.cs.umass.edu/2026/papers/Paper42.html), for [RLC 2026](https://rl-conference.cc/2026/).`,
+          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Vincent Francois-Lavet](https://vincent.francois-l.be/), and [Michael Cochez](https://www.cochez.nl/). Published in the Reinforcement Learning Journal, for [RLC 2026](https://rl-conference.cc/2026/), and free to read on [arXiv](https://arxiv.org/abs/2605.22142).`,
           "KG Memory Transfer follows directly from [RoomKG Baselines](/research/roomkg-baselines), but it asks a different question. Once an agent already has an explicit temporal knowledge-graph memory, the next problem is not only how to query that memory, but which newly observed symbolic facts should be transferred into it in the first place.",
           "We treat consolidation as the main learning problem. Each locally observed [RDF](https://www.w3.org/RDF/) triple is a short-term candidate that can either be kept or dropped before long-term insertion. That keeps the memory contents explicit and inspectable while making transfer itself the object of study rather than a hidden systems detail.",
           {
