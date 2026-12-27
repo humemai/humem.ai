@@ -14,10 +14,10 @@ export const explicitMemory: Project = {
         eyebrow: "Overview",
         title: "Learn how memory should be stored instead of hand-coding the policy.",
         body: [
-          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Michael Cochez](https://www.cochez.nl/), [Vincent Francois-Lavet](http://vincent.francois-l.be/), [Mark Neerincx](https://ocw.tudelft.nl/teachers/m_a_neerincx/), and [Piek Vossen](https://vossen.info/).`,
-          "Explicit Memory extends the earlier heuristic work by training an agent to decide what to retain, move, and forget across short-term, episodic, and semantic memory systems. We keep memory explicit and interpretable, but turn memory management itself into a reinforcement-learning problem.",
+          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Michael Cochez](https://www.cochez.nl/), [Vincent Francois-Lavet](https://vincent.francois-l.be/), [Mark Neerincx](https://www.tudelft.nl/staff/m.a.neerincx/), and [Piek Vossen](https://vossen.info/). Published in the [proceedings of AAAI 2023](https://ojs.aaai.org/index.php/AAAI/article/view/25075).`,
+          "Explicit Memory extends the [earlier heuristic work](/research/human-like-memory-systems) by training an agent to decide what to retain, move, and forget across short-term, episodic, and semantic memory systems. We keep memory explicit and interpretable, but turn memory management itself into a reinforcement-learning problem.",
           "The implementation is built around RoomEnv-v1, where an agent observes object-location events under partial observability and must answer questions correctly to maximize reward. The public [RoomEnv repository](https://github.com/humemai/room-env) is part of the contribution here as well, because this project extends that benchmark from handcrafted agents to learned memory-management policies. Instead of hiding memory inside a recurrent state, we model three explicit memory systems and learn when information should stay short-term, move into long-term memory, or be dropped.",
-          "Our three main contributions are to model short-term, episodic, and semantic memory as explicit knowledge-graph structures, release the RoomEnv-v1 reinforcement-learning benchmark, and show that a deep Q-learning agent can learn a useful memory-management policy. [Read the full paper on arXiv](https://arxiv.org/abs/2212.02098).",
+          "Our three main contributions are to model short-term, episodic, and semantic memory as explicit knowledge-graph structures, release the RoomEnv-v1 reinforcement-learning benchmark, and show that a [deep Q-learning](https://doi.org/10.1038/nature14236) agent can learn a useful memory-management policy. [Read the full paper on arXiv](https://arxiv.org/abs/2212.02098).",
           `<img
 src="/images/papers/explicit-memory/explicit-memory-memory-systems.png"
 alt="Explicit memory systems"
@@ -35,8 +35,8 @@ class="editorial-image-compact"
         body: [
           "Every observation is first stored in short-term memory. When that short-term buffer is full, the agent must choose one of three actions: forget the oldest memory, move it to episodic memory, or move it to semantic memory. Memory retrieval remains structured: the agent answers from the most recent relevant episodic memory or the strongest relevant semantic memory.",
           `The learning problem is written directly over the three explicit memory systems rather than over one opaque latent state. The state is $s_t = (\\mathbf{M}_o, \\mathbf{M}_e, \\mathbf{M}_s)$, where $\\mathbf{M}_o$ is short-term memory, $\\mathbf{M}_e$ episodic memory, and $\\mathbf{M}_s$ semantic memory. The action $a_t$ then chooses whether the current item should be $\\texttt{forget}$, $\\texttt{episodic}$, or $\\texttt{semantic}$. That is the key modeling move in the paper: the agent learns what to do with explicit memory systems rather than learning one undifferentiated hidden state.`,
-          "To make those memory systems learnable, the repository converts knowledge-graph memories into embeddings and feeds them into an LSTM-based Q-network. The learned policy predicts which storage action is most valuable in the current memory state, while still keeping the memory contents inspectable enough to analyze after training.",
-          "We train two variants: one starts semantic memory from scratch, and another starts with ConceptNet-based world knowledge already loaded into semantic memory. Both are compared with simple baselines that always move short-term memories to episodic memory, always move them to semantic memory, or choose uniformly at random.",
+          "To make those memory systems learnable, the repository converts knowledge-graph memories into embeddings and feeds them into an [LSTM](https://doi.org/10.1162/neco.1997.9.8.1735)-based Q-network. The learned policy predicts which storage action is most valuable in the current memory state, while still keeping the memory contents inspectable enough to analyze after training.",
+          "We train two variants: one starts semantic memory from scratch, and another starts with [ConceptNet](https://conceptnet.io/)-based world knowledge already loaded into semantic memory. Both are compared with simple baselines that always move short-term memories to episodic memory, always move them to semantic memory, or choose uniformly at random.",
           `Training then follows the usual deep Q-learning target,
 
 $$
@@ -87,7 +87,7 @@ The total long-term budget is therefore $|\\mathbf{M}_e| + |\\mathbf{M}_s|$, whi
         title: "Memory management becomes part of the learned policy.",
         body: [
           "The core contribution of Explicit Memory is that reinforcement learning works in RoomEnv-v1 while the memory stays explicit enough to inspect. We keep short-term, episodic, and semantic memory as separate architectural objects rather than collapsing everything into a hidden neural state.",
-          "This work bridges the earlier handcrafted memory agents and the later graph-memory systems work. It shows that explicit memory can remain structured, analyzable, and still be integrated into trainable agents.",
+          "This work bridges the earlier handcrafted memory agents and the later [graph-memory systems](/research/roomkg-baselines) work. It shows that explicit memory can remain structured, analyzable, and still be integrated into trainable agents.",
         ],
       },
       {

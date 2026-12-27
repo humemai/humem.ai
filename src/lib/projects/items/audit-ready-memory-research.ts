@@ -42,7 +42,7 @@ export const auditReadyMemoryResearch: Project = {
           "**Why reads are events.** Most memory systems log what was written. The question an audit asks is what was used. A recall event answers what the model was shown, and when.",
           "**Why nothing is rewritten.** If a deletion rewrote history, nobody could show what the system knew at an earlier point, and the deletion itself could not be shown. A lasting record of the removal is the evidence that it happened.",
           '**Why search is simple.** Search counts the words that a query and an item share. It is deterministic and easy to explain, which suits an audit trail. It is not built to compete on retrieval, and a search for "pumps" does not find "pump".',
-          "On the main branch, the log is stored as a graph with three kinds of edge. `NEXT` links a message to the next one in its conversation, `RECALLED` links a read to each item it read, and `DELETED` links a tombstone to each item it removed. A read-only Cypher query can then ask, for example, which reads used one item. Replay does not use the edges.",
+          "On the main branch, the log is stored as a graph with three kinds of edge. `NEXT` links a message to the next one in its conversation, `RECALLED` links a read to each item it read, and `DELETED` links a tombstone to each item it removed. A read-only [Cypher](https://opencypher.org/) query can then ask, for example, which reads used one item. Replay does not use the edges.",
         ],
       },
       {
@@ -62,7 +62,7 @@ export const auditReadyMemoryResearch: Project = {
         eyebrow: "Tested",
         title: "What is built, and how it is checked.",
         body: [
-          `The library, its tests, three examples, and the demo are in [the repository](${auditReadyMemoryRepoUrl}). The last release, 0.0.2, is from 14 August 2026; its PyPI project is now archived, and later releases are not published there. The main branch adds the graph, enforced keep times, and read-only Cypher queries, and is not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
+          `The library, its tests, three examples, and the demo are in [the repository](${auditReadyMemoryRepoUrl}). The last release, 0.0.2, is from 14 August 2026; its [PyPI project](https://pypi.org/project/audit-ready-memory/) is now archived, and later releases are not published there. The main branch adds the graph, enforced keep times, and read-only Cypher queries, and is not released yet ([the changelog](${auditReadyMemoryBlob("CHANGELOG.md")})).`,
           `[The memory model](${memoryModel}) writes down seven rules, for example that the log is append-only and that deleted content cannot be reached by any read. The code enforces them and the tests assert them.`,
           `A benchmark set checks the rules on a documented input with a documented output ([the benchmarks guide](${benchmarks})). The input is 300 operations on a made-up neighbourhood log, generated from a fixed seed, with no personal data.`,
           {

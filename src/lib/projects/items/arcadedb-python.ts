@@ -17,10 +17,10 @@ export const arcadeDbPython: Project = {
         eyebrow: "Overview",
         title: "One embedded database for documents, a graph and vectors.",
         body: [
-          "Some Python work needs transactional reads and writes over documents, traversals over a graph, and similarity search over vectors. The usual answer is a stack of specialists, such as SQLite or DuckDB for documents, NetworkX or LadybugDB for the graph, and FAISS, hnswlib or Chroma for vectors. Each one holds its own copy of the data, with its own consistency model, so every write has to reach all of them.",
-          "The paper describes the alternative: ArcadeDB, one multi-model engine for documents, a property graph and vector indexes, running inside the Python process. Documents are queried in SQL, the graph in openCypher, and vectors through an HNSW-family graph index. Transactional and analytical queries run over the same data, and the engine is ACID.",
+          "Some Python work needs transactional reads and writes over documents, traversals over a graph, and similarity search over vectors. The usual answer is a stack of specialists, such as [SQLite](https://sqlite.org/) or [DuckDB](https://duckdb.org/) for documents, [NetworkX](https://networkx.org/) or [LadybugDB](https://ladybugdb.com/) for the graph, and [FAISS](https://github.com/facebookresearch/faiss), [hnswlib](https://github.com/nmslib/hnswlib) or [Chroma](https://www.trychroma.com/) for vectors. Each one holds its own copy of the data, with its own consistency model, so every write has to reach all of them.",
+          "The paper describes the alternative: [ArcadeDB](/research/arcadedb), one multi-model engine for documents, a property graph and vector indexes, running inside the Python process. Documents are queried in SQL, the graph in [openCypher](https://opencypher.org/), and vectors through an [HNSW](https://arxiv.org/abs/1603.09320)-family graph index. Transactional and analytical queries run over the same data, and the engine is ACID.",
           "It has three contributions. The first is the package itself. The second is a hybrid workflow that chains vector search, SQL filtering and graph traversal over one dataset. The third is a benchmark against embedded specialists, with what the unified engine costs. [Read the paper in the SciPy Proceedings](https://proceedings.scipy.org/articles/fwvt2525).",
-          "The paper measures the build with a bundled Java runtime, now published as `arcadedb-jvm`. The native build, `arcadedb`, needs no Java.",
+          "The paper measures the build with a bundled Java runtime, now published as [`arcadedb-jvm`](https://pypi.org/project/arcadedb-jvm/). The native build, [`arcadedb`](https://pypi.org/project/arcadedb/), needs no Java.",
         ],
       },
       {
@@ -29,7 +29,7 @@ export const arcadeDbPython: Project = {
         eyebrow: "Method",
         title: "Run the engine inside the interpreter, then chain all three models in one query.",
         body: [
-          "The package starts an embedded JVM inside the Python process with JPype, using a Java runtime bundled in the wheel, so nobody installs Java. CPython and the JVM share one address space, so data moves without network calls or serialization between processes. Opening a database is a function call, and queries are method calls that return Python objects. The binding covers the JVM lifecycle, transactions, and interop with NumPy, pandas and Arrow.",
+          "The package starts an embedded JVM inside the Python process with [JPype](https://jpype.readthedocs.io/), using a Java runtime bundled in the wheel, so nobody installs Java. CPython and the JVM share one address space, so data moves without network calls or serialization between processes. Opening a database is a function call, and queries are method calls that return Python objects. The binding covers the JVM lifecycle, transactions, and interop with [NumPy](https://numpy.org/), [pandas](https://pandas.pydata.org/) and [Arrow](https://arrow.apache.org/).",
           '<img\nsrc="/images/papers/arcadedb-python/architecture.png"\nalt="Architecture of the package: one Python process hosting a JVM that runs the ArcadeDB engine over one local database"\n/>\n\n*One Python process hosts the JVM that runs the engine over one local, file-backed database. Documents, the property graph and vector search are all reached through one `db` object.*',
           "The hybrid workflow answers one question over a Q&A corpus: find questions similar to a seed question, keep the well-scored ones, and return their best answers with the reputation of the people who wrote them. That is a vector search, then a SQL filter, then a Cypher traversal, all against one database, with identifiers passing straight from one step to the next. The first two steps can also be one statement, because `vectorNeighbors()` returns whole documents.",
           '<img\nsrc="/images/papers/arcadedb-python/hybrid_workflow.png"\nalt="The hybrid retrieval workflow: a vector search, a SQL filter, and a graph traversal over one database"\nclass="editorial-image-compact"\n/>\n\n*A seed question\'s embedding drives a vector search, the resulting ids flow into a SQL filter, and the surviving ids flow into a graph traversal that reaches answers and their authors.*',
@@ -57,7 +57,7 @@ export const arcadeDbPython: Project = {
         eyebrow: "Results",
         title: "Each specialist wins on its own model, and the one engine holds its own on all three.",
         body: [
-          "The benchmark compares the package with SQLite and DuckDB for documents, LadybugDB for the graph, and Chroma for vectors. The data is the Cross Validated public data dump, a statistics and machine-learning Q&A corpus of about 426k posts, 346k users and 1.2M embeddings. Every measurement runs in its own Docker container with the same cores and memory for every engine, and is repeated 5 times in fresh containers. The tables report the median with the full range.",
+          "The benchmark compares the package with SQLite and DuckDB for documents, LadybugDB for the graph, and Chroma for vectors. The data is the [Cross Validated](https://stats.stackexchange.com/) [public data dump](https://archive.org/details/stackexchange), a statistics and machine-learning Q&A corpus of about 426k posts, 346k users and 1.2M embeddings. Every measurement runs in its own Docker container with the same cores and memory for every engine, and is repeated 5 times in fresh containers. The tables report the median with the full range.",
           "Each specialist is faster on its own model: DuckDB by two orders of magnitude on analytical SQL, LadybugDB by an order of magnitude on graph analytics, SQLite on point reads and writes of documents, and Chroma on building and querying a vector index. The package holds its own while covering all three. It beats LadybugDB on transactional graph work, beats DuckDB on point reads, and matches Chroma's recall with less memory. The price of being a generalist is mainly memory and loading time.",
           {
             type: "paperTable",
@@ -166,7 +166,7 @@ export const arcadeDbPython: Project = {
               ["100,000", "1,978.27", "278.22", "135.51", "109.03"],
             ],
           },
-          "The numbers describe release 26.8.1.",
+          "The numbers describe [release 26.8.1](https://github.com/ArcadeData/arcadedb/releases/tag/26.8.1).",
         ],
       },
       {

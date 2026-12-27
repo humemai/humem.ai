@@ -32,13 +32,13 @@ tags:
 
 ## A first release in our explicit-memory research line
 
-**Human-Like Memory Systems** is our first research paper and the first public release in the line of work that became **Machines with Human-Like Memory**. The release combines the paper itself with the benchmark and code needed to reproduce the core results.
+**Human-Like Memory Systems** is our [first research paper](https://arxiv.org/abs/2204.01611) and the first public release in the line of work that became **Machines with Human-Like Memory**. The release combines the paper itself with the benchmark and code needed to reproduce the core results.
 
 The technical walkthrough is on the [research page](/research/human-like-memory-systems).
 
 ## What this release includes
 
-This release introduces an AI agent architecture with separate **episodic** and **semantic** memory systems, both represented explicitly instead of being hidden inside one opaque neural state. To evaluate that design, HumemAI also released **RoomEnv-v0**, a benchmark where agents must remember object-location events under partial observability and answer questions from memory over time.
+This release introduces an AI agent architecture with separate **episodic** and **semantic** memory systems, both represented explicitly instead of being hidden inside one opaque neural state. To evaluate that design, HumemAI also released **[RoomEnv-v0](https://github.com/humemai/room-env)**, a benchmark where agents must remember object-location events under partial observability and answer questions from memory over time.
 
 We wanted something testable: a concrete environment and an open codebase where different memory systems can be compared directly.
 
@@ -50,4 +50,4 @@ The first result from this release is encouraging: agents with both episodic and
 
 ## What came after
 
-Next we worked on learned memory management and graph-based agents. For the technical details, start with the [research page](/research/human-like-memory-systems) and then follow the parent [Machines with Human-Like Memory](/research/machines-with-human-like-memory) project for the later work that builds on it.
+Next we worked on learned memory management, in [Explicit Memory](/research/explicit-memory), and on graph-based agents, in [RoomKG Baselines](/research/roomkg-baselines), [KG Memory Transfer](/research/kg-memory-transfer), and [RoomKG Meta-Policies](/research/roomkg-meta-policies). For the technical details of this first paper, start with its [research page](/research/human-like-memory-systems).

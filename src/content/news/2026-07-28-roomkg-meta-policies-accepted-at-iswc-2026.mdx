@@ -31,21 +31,23 @@ tags:
   - 'AI Research'
 ---
 
+**Update, 27 December 2026:** the paper is published in the [proceedings of ISWC 2026](https://doi.org/10.1007/978-3-032-42015-2_10).
+
 ## Our meta-policy paper has been accepted at ISWC 2026
 
-Our paper **Neuro-Symbolic Meta-Policies for Temporal Knowledge-Graph Memory under Partial Observability** has been accepted at **ISWC 2026**, the [25th International Semantic Web Conference](https://iswc2026.semanticweb.org/), held in Bari, Italy.
+Our paper **[Neuro-Symbolic Meta-Policies for Temporal Knowledge-Graph Memory under Partial Observability](https://arxiv.org/abs/2607.18368)** has been accepted at **ISWC 2026**, the [25th International Semantic Web Conference](https://iswc2026.semanticweb.org/), held in Bari, Italy.
 
 The work is now part of the [RoomKG Meta-Policies research page](/research/roomkg-meta-policies), where we explain the method, the results, and the decision traces in more detail.
 
 ## The idea
 
-Our earlier RoomKG work showed that agents keeping an explicit temporal knowledge-graph memory outperform end-to-end neural agents by a wide margin. But one thing stayed fixed throughout: the memory rules themselves. The agent answered questions with one predetermined heuristic, explored with another, and forgot with a third, applied identically at every step regardless of what its memory contained.
+Our earlier [RoomKG work](/research/roomkg-baselines) showed that agents keeping an explicit temporal knowledge-graph memory outperform end-to-end neural agents by a wide margin. But one thing stayed fixed throughout: the memory rules themselves. The agent answered questions with one predetermined heuristic, explored with another, and forgot with a third, applied identically at every step regardless of what its memory contained.
 
 No single rule is right everywhere. Ask where an object is, and trusting the most recently added fact wins when the object has just moved, while trusting the most frequently used fact wins when an older observation keeps being confirmed. So this paper learns a **meta-policy**: a controller that reads the current memory graph and selects which named heuristic to apply for question answering, exploration, and forgetting. Deterministic symbolic procedures then execute the selected rules. The learned part only chooses among named options.
 
-Memory is an RDF graph in which every fact carries the annotations `time_added`, `last_accessed`, and `num_recalled`, and the heuristics are rankings over exactly those values. That makes the choice of graph encoder the interesting variable. We compare a GCN, which sees only topology, an R-GCN, which adds relation types, and a qualifier-aware StarE-GNN, which embeds the annotations themselves into its messages.
+Memory is an [RDF](https://www.w3.org/RDF/) graph in which every fact carries the annotations `time_added`, `last_accessed`, and `num_recalled`, and the heuristics are rankings over exactly those values. That makes the choice of graph encoder the interesting variable. We compare a [GCN](https://arxiv.org/abs/1609.02907), which sees only topology, an [R-GCN](https://arxiv.org/abs/1703.06103), which adds relation types, and a qualifier-aware [StarE](https://arxiv.org/abs/2009.10847)-GNN, which embeds the annotations themselves into its messages.
 
-At a long-term memory capacity of 512, the qualifier-aware StarE-GNN configuration reaches the best held-out accuracy of the systems we compared, ahead of the relation-aware and topology-only encoders, ahead of every fixed symbolic rule, and far ahead of the end-to-end LSTM and Transformer baselines. The ordering across encoders follows the design logic: the more of the annotation structure an encoder can see, the better it selects among heuristics defined over that structure.
+At a long-term memory capacity of 512, the qualifier-aware StarE-GNN configuration reaches the best held-out accuracy of the systems we compared, ahead of the relation-aware and topology-only encoders, ahead of every fixed symbolic rule, and far ahead of the end-to-end [LSTM](https://doi.org/10.1162/neco.1997.9.8.1735) and [Transformer](https://arxiv.org/abs/1706.03762) baselines. The ordering across encoders follows the design logic: the more of the annotation structure an encoder can see, the better it selects among heuristics defined over that structure.
 
 ## What it shows
 

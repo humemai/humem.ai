@@ -14,8 +14,8 @@ export const coLearning: Project = {
         eyebrow: "Overview",
         title: "Let a robot enter a new collaboration with prior team experience instead of an empty memory.",
         body: [
-          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Emma van Zoelen](https://www.linkedin.com/in/emma-van-zoelen-822a6296/), and [Mark Neerincx](https://www.tno.nl/en/about-tno/our-people/mark-neerincx/).`,
-          "Co-Learning studies human-robot teamwork in the MATRX Urban Search and Rescue (USAR) environment, where a human and a collaborative robot work together to free a buried victim. In earlier studies, people could externalize the collaboration patterns (CPs) they discovered during teamwork through a chat and reflection interface. The question here is whether a robot can reuse that prior team experience to become a better teammate from the very start of a new interaction.",
+          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Emma van Zoelen](https://www.linkedin.com/in/emma-van-zoelen-822a6296/), and [Mark Neerincx](https://www.tudelft.nl/staff/m.a.neerincx/). Published in the [proceedings of RO-MAN 2026](https://doi.org/10.1109/RO-MAN72286.2026.11714607).`,
+          "Co-Learning studies human-robot teamwork in the [MATRX](https://github.com/matrx-software/matrx) Urban Search and Rescue (USAR) environment, where a human and a collaborative robot work together to free a buried victim. In earlier studies ([2021](https://doi.org/10.3389/frobt.2021.692811), [2022](https://doi.org/10.1007/978-3-031-21203-1_40)), people could externalize the collaboration patterns (CPs) they discovered during teamwork through a chat and reflection interface. The question here is whether a robot can reuse that prior team experience to become a better teammate from the very start of a new interaction.",
           "Instead of starting each episode with an empty memory, we treat previously observed CPs as explicit episodic long-term memories and preload one of them before a new collaboration begins. Because the reused experience stays an inspectable situation-action structure rather than opaque policy parameters, later robot behavior can still be reviewed and revised.",
           {
             type: "figureGrid",
@@ -53,7 +53,7 @@ export const coLearning: Project = {
         title: "Represent collaboration patterns as knowledge graphs and learn to organize them.",
         body: [
           "We collected 209 collaboration patterns from previous MATRX USAR studies and represent each one as a knowledge graph rather than a fixed-length vector, so that situational context, action order, and task outcomes are preserved. Each CP graph uses six entity types (robot, participant, cp, situation, robot_action, human_action) connected by typed, sequence-indexed edges.",
-          "Because the graphs carry typed relations, we encode them with a Relational Graph Convolutional Network (RGCN). The encoder is trained with a node-classification objective: a single linear classifier on top of the final RGCN layer predicts each node's type across ten classes (one cp, one situation, three human-action stages, and five robot-action stages). String attributes are embedded with Sentence-BERT, while numeric cp features are linearly projected into the same space.",
+          "Because the graphs carry typed relations, we encode them with a [Relational Graph Convolutional Network](https://arxiv.org/abs/1703.06103) (RGCN). The encoder is trained with a node-classification objective: a single linear classifier on top of the final RGCN layer predicts each node's type across ten classes (one cp, one situation, three human-action stages, and five robot-action stages). String attributes are embedded with [Sentence-BERT](https://arxiv.org/abs/1908.10084), while numeric cp features are linearly projected into the same space.",
           {
             type: "figureGrid",
             columns: 2,

@@ -16,7 +16,7 @@ export const arcadeDbPythonSoftware: Project = {
         title: "ArcadeDB inside your Python process.",
         body: [
           "ArcadeDB in Python is the Python package for [ArcadeDB](/software/arcadedb). It runs the same engine inside your process, so there is no service to start. We maintain it within the ArcadeDB project, in [ArcadeData/arcadedb-python](https://github.com/ArcadeData/arcadedb-python).",
-          "The default package, `arcadedb`, is a native build that needs no Java. `arcadedb-jvm` bundles a Java runtime instead, for heavy, long-running loads. Both use `import arcadedb`.",
+          "The default package, [`arcadedb`](https://pypi.org/project/arcadedb/), is a native build that needs no Java. [`arcadedb-jvm`](https://pypi.org/project/arcadedb-jvm/) bundles a Java runtime instead, for heavy, long-running loads. Both use `import arcadedb`.",
           "Use it for notebooks, tests, single-node services and agent tooling. When more than one process or machine needs the data, or you need replication, failover or TLS, run the official server instead. [ArcadeDB](/software/arcadedb) covers the server, its protocols, backups and replication, and explains the statements used below.",
         ],
       },
@@ -27,7 +27,7 @@ export const arcadeDbPythonSoftware: Project = {
         title: "Install it and run a query.",
         body: [
           "~~~bash\nuv add arcadedb\n~~~",
-          "Schema and queries are SQL, or openCypher for graphs, through `db.command` and `db.query`. That covers documents, graphs, vectors and time series, and [ArcadeDB](/software/arcadedb) shows the statements for each. A write needs a transaction. A read does not.",
+          "Schema and queries are [SQL](https://docs.arcadedb.com/arcadedb/reference/sql/sql-introduction), or [openCypher](https://docs.arcadedb.com/arcadedb/reference/cypher/cypher-introduction) for graphs, through `db.command` and `db.query`. That covers documents, graphs, vectors and time series, and [ArcadeDB](/software/arcadedb) shows the statements for each. A write needs a transaction. A read does not.",
           '~~~python\nimport arcadedb\n\nwith arcadedb.create_database("./mydb") as db:\n    db.command("sql", "CREATE DOCUMENT TYPE Person")\n    db.command("sql", "CREATE PROPERTY Person.name STRING")\n\n    with db.transaction():\n        db.command("sql", "INSERT INTO Person SET name = ?", "Alice")\n\n    for record in db.query("sql", "SELECT FROM Person"):\n        print(record.get("name"))\n~~~',
           "Only one process can open an embedded database at a time. When a second process needs the data, start a server from the same package, with Studio.",
           '~~~python\nwith arcadedb.create_server("./databases", root_password="password123") as server:\n    db = server.create_database("mydb")\n    print("Studio:", server.get_studio_url())\n~~~',
@@ -73,7 +73,7 @@ export const arcadeDbPythonSoftware: Project = {
         eyebrow: "Paper",
         title: "The design and the measurements.",
         body: [
-          "Our SciPy paper describes the bindings and measures them against SQLite, DuckDB, LadybugDB, and Chroma. It is on the [ArcadeDB in Python research page](/research/arcadedb-python).",
+          "Our [SciPy paper](https://proceedings.scipy.org/articles/fwvt2525) describes the bindings and measures them against [SQLite](https://sqlite.org/), [DuckDB](https://duckdb.org/), [LadybugDB](https://ladybugdb.com/), and [Chroma](https://www.trychroma.com/). It is on the [ArcadeDB in Python research page](/research/arcadedb-python).",
         ],
       },
     ],

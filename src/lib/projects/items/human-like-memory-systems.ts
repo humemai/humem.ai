@@ -14,9 +14,9 @@ export const humanLikeMemorySystems: Project = {
         eyebrow: "Overview",
         title: "Why explicit episodic and semantic memory matter for AI agents.",
         body: [
-          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Michael Cochez](https://www.cochez.nl/), [Vincent Francois-Lavet](http://vincent.francois-l.be/), [Mark Neerincx](https://ocw.tudelft.nl/teachers/m_a_neerincx/), and [Piek Vossen](https://vossen.info/).`,
-          `Inspired by cognitive science theory, we explicitly model an agent with both semantic and episodic memory systems and ask whether that combination is better than relying on only one of the two. To make the question concrete, we introduce **RoomEnv-v0**, a challenging OpenAI Gym compatible environment where an agent must encode, store, retrieve, and use memories to answer object-location questions over time. The public [RoomEnv repository](https://github.com/humemai/room-env) is therefore part of the contribution alongside the agent repository for this project.`,
-          `The benchmark also allows multiple agents to collaborate, so we study hybrid intelligence in addition to single-agent memory. The main findings are that mixed episodic-plus-semantic memory outperforms simpler baselines, pretrained commonsense helps further, and two agents collaborating can outperform one agent acting alone with the same total memory budget.`,
+          `**Authors:** [Taewoon Kim](https://taewoon.kim/), [Michael Cochez](https://www.cochez.nl/), [Vincent Francois-Lavet](https://vincent.francois-l.be/), [Mark Neerincx](https://www.tudelft.nl/staff/m.a.neerincx/), and [Piek Vossen](https://vossen.info/).`,
+          `Inspired by cognitive science theory, we explicitly model an agent with both semantic and episodic memory systems and ask whether that combination is better than relying on only one of the two. To make the question concrete, we introduce **RoomEnv-v0**, a challenging [OpenAI Gym](https://github.com/openai/gym) compatible environment where an agent must encode, store, retrieve, and use memories to answer object-location questions over time. The public [RoomEnv repository](https://github.com/humemai/room-env) is therefore part of the contribution alongside the agent repository for this project.`,
+          `The benchmark also allows multiple agents to collaborate, so we study [hybrid intelligence](https://www.hybrid-intelligence-centre.nl/) in addition to single-agent memory. The main findings are that mixed episodic-plus-semantic memory outperforms simpler baselines, pretrained commonsense helps further, and two agents collaborating can outperform one agent acting alone with the same total memory budget.`,
           `In cognitive science, explicit human memory is commonly discussed as a combination of **semantic memory** and **episodic memory**. Here we turn that distinction into an AI design problem: if an agent stores both kinds of memory explicitly, does it answer questions better under partial observability? Our three main contributions are to model mixed memory explicitly, introduce RoomEnv-v0 as the benchmark, and show that collaborative settings can improve results too. [Read the full paper on arXiv](https://arxiv.org/abs/2204.01611).`,
         ],
       },
@@ -27,7 +27,7 @@ export const humanLikeMemorySystems: Project = {
         title: "RoomEnv-v0 tests memory under partial observability.",
         body: [
           `The OpenAI-Gym-compatible Room environment is one large room with $N_{\\text{people}}$ people, $N_{\\text{objects}}$ objects, $N_{\\text{locations}}$ locations, and $N_{\\text{agents}}$ agents. A human places an object at some location, but each agent can observe only one such placement event at a time. At the same step, the environment asks a question about an object's location, so the agent must answer from memory rather than from privileged access to the full room state.`,
-          `Observations are represented as RDF-like quadruples and questions as structured relation queries:
+          `Observations are represented as [RDF](https://www.w3.org/RDF/)-like quadruples and questions as structured relation queries:
 
 $$
 \\mathbf{x}^{(t)} = (\\mathbf{h}^{(t)}, \\mathbf{r}^{(t)}, \\mathbf{t}^{(t)}, t),
@@ -118,9 +118,9 @@ Each agent maintains bounded **episodic** and **semantic** memory stores. Episod
         eyebrow: "Takeaways",
         title: "How this connects to the later work.",
         body: [
-          `Theoretically, this work is closest to cognitive-science traditions such as ACT-R and Soar. Those systems provide strong conceptual motivation, but they do not provide the same kind of computational benchmark surface used here. Human-Like Memory Systems turns that theory into something experimentally comparable.`,
+          `Theoretically, this work is closest to cognitive-science traditions such as [ACT-R](https://en.wikipedia.org/wiki/ACT-R) and [Soar](https://soar.eecs.umich.edu/). Those systems provide strong conceptual motivation, but they do not provide the same kind of computational benchmark surface used here. Human-Like Memory Systems turns that theory into something experimentally comparable.`,
           `On the machine-learning side, some work studies memory and question answering computationally, but often focuses on episodic memory alone or stores memory in opaque numeric embeddings rather than structured symbolic records. Our contribution is to keep the memory systems explicit, interpretable, and directly comparable while still evaluating them in a nontrivial partially observable task.`,
-          `The main takeaway is that explicit episodic and semantic memory systems are useful architectural primitives for AI agents operating under partial observability. Mixed memory outperforms single-memory baselines, commonsense pretraining helps, and collaboration between agents can further improve question answering. That makes Human-Like Memory Systems the benchmark-and-agents starting point for the later Explicit Memory and RoomKG work.`,
+          `The main takeaway is that explicit episodic and semantic memory systems are useful architectural primitives for AI agents operating under partial observability. Mixed memory outperforms single-memory baselines, commonsense pretraining helps, and collaboration between agents can further improve question answering. That makes Human-Like Memory Systems the benchmark-and-agents starting point for the later [Explicit Memory](/research/explicit-memory) and [RoomKG](/research/roomkg-baselines) work.`,
         ],
       },
       {
