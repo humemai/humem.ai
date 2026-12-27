@@ -106,7 +106,7 @@ function table(size: keyof typeof results.sizes, caption: string): ProjectEditor
   });
   return {
     type: "paperTable",
-    caption: `${caption} † At least one run stopped early in this test. ‡ Every run stopped before the first recall check after writes began, so only initial recall is shown.`,
+    caption: `${caption} † At least one run stopped early. The figures cover only the work completed. ‡ All runs stopped before the first follow-up check. Recall shows only the starting score.`,
     columns: shown.map(([, title]) => title),
     rows: results.sizes[size].rows.map((row) => cells.map((cell) => cell(row))),
   };
@@ -182,13 +182,16 @@ export const streamingVectorBench: Project = {
         body: [
           "All libraries receive the same 32-bit vectors and queries. Recall@10 is the fraction of the ten true nearest neighbors a search finds, measured against those originals. We choose the lowest search effort that reaches 0.97 on separate queries after the initial build. **Lowest recall** is the worst checkpoint reached in each run, including the initial check.",
           `**Vector form** describes the search index. It stays the same across runs for each library. Some libraries also keep the originals. Where available, we try 8-bit storage first and use a wider format if the library cannot reach the target. [See the formats and why they differ](${docs}/libraries.md).`,
-          "**Initial build** measures how long it takes to ingest and index the starting vectors from memory in the write-heavy test. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
+          "**Initial build** measures how long it takes to ingest the starting vectors from RAM and make them searchable in the write-heavy test. It excludes library startup, separately timed disk flushes, and search tuning. Later rebuilds count toward the stream. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
           "**Memory (peak / end)** shows the highest memory use we recorded and how much remained resident with the index still open. At the end of the stream, or at an early stop, we ask the C allocator to return unused memory before taking the second reading. Both figures subtract the test driver’s baseline. They include runtime overhead. For Lucene and JVector, this includes resident Java heap pages, even if they hold no live objects. The C allocator cannot release those pages.",
           `Each figure is the median of three runs, or five under the [repeat rule](${docs}/method.md#repeats). If an operation finishes more than 30 seconds late, the run stops. Its measurements up to that point still count. **Bold** marks the best median among libraries that finished every run of that test. We compare peak and end memory separately. The FAISS scan is a reference only.`,
           `[Full tables](${docs}/results.md) and [individual runs](${repo}/tree/main/results) are available in [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
           withLibraryLinks(results.findings),
           table("100k", "100,000 vectors."),
-          table("1m", "1,000,000 vectors."),
+          table(
+            "1m",
+            "1,000,000 vectors. In the sliding window, all three ScaNN runs stopped early. Only one reached a recall check after writes began.",
+          ),
         ],
       },
       {
