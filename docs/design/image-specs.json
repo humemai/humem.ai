@@ -54,5 +54,13 @@
     "purpose": "This image will be used on the HumemDB research and software pages and their cards, one image for the project as for ArcadeDB. HumemDB runs graph queries over the tables an application already keeps in SQLite. It should communicate a plain table read as a graph.",
     "show": "On the left, a three-by-three grid of nine small solid filled oxblood squares with even gaps, standing for a table. On the right, four solid filled circles joined by four thick oxblood edges into a diamond: the top, left and bottom circles oxblood, the right circle rose. One thick straight oxblood line runs from the right side of the grid to the left circle of the diamond. Nothing else.",
     "alt": "Illustration of a grid of squares joined by one line to a small diamond-shaped graph with one rose node, standing for graph queries over a table."
+  },
+  {
+    "id": "streaming-vector-bench-project",
+    "out": "public/images/projects/project-streaming-vector-bench.png",
+    "aspect": "1:1",
+    "purpose": "This image will be used on the card of the Streaming Vector Bench research page. It is a benchmark of vector search libraries whose stored vectors keep changing. It should communicate points that are searched while new ones come in and old ones leave.",
+    "show": "Seven small solid filled oxblood circles scattered loosely in the middle of the canvas. Among them one solid filled rose circle. From the left, one thick straight oxblood arrow pointing into the group. On the right, one thick straight oxblood arrow pointing out of the group. Nothing else.",
+    "alt": "Illustration of a cluster of dots with one arrow coming in and one going out, standing for a set of vectors that keeps changing."
   }
 ]

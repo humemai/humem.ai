@@ -72,6 +72,8 @@ export type ProjectEditorialBodyBlock =
       caption: string;
       columns: string[];
       rows: string[][];
+      /** Lets the last column wrap, for a column of sentences. */
+      wrapLast?: boolean;
     }
   | {
       type: "benchmarkTable";

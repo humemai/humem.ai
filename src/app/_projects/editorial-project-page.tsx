@@ -215,6 +215,7 @@ export function EditorialProjectPage({
           caption={block.caption}
           columns={block.columns}
           rows={block.rows}
+          wrapLast={block.wrapLast}
         />
       );
     }

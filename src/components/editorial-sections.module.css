@@ -571,6 +571,11 @@ table.benchmarkGrid {
   white-space: nowrap;
 }
 
+.benchmarkGrid td.benchmarkWrap {
+  white-space: normal;
+  min-width: 16rem;
+}
+
 .benchmarkGrid th[scope="row"] {
   font-weight: 500;
   white-space: normal;
@@ -654,6 +659,10 @@ table.benchmarkGrid {
     justify-content: space-between;
     gap: var(--site-space-base);
     white-space: normal;
+  }
+
+  .benchmarkGrid td.benchmarkWrap {
+    min-width: 0;
   }
 
   .benchmarkGrid td::before {
