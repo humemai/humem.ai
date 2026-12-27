@@ -1,5 +1,4 @@
-// Turns the findings and the two result tables of the streaming-vector-bench README into the JSON that the research page
-// reads. Only the findings about complete tests and completion counts belong on the page.
+// Combine the README findings and tables, full memory figures, and individual run timings for the research page.
 // The README gives peak memory. The full tables in docs/results.md also give memory after the stream ends.
 //
 //     node scripts/streaming-vector-bench-tables.mjs <path to the benchmark's README.md>
@@ -33,6 +32,7 @@ const findings = titles
 // Check the denominator and each stop against the release. A note without a count means every run stopped.
 const results = join(dirname(readme), "results");
 const folders = readdirSync(results);
+const slidingWindow = new Map();
 function checkCompletions(size, columns, rows) {
   const tests = ["write-heavy", "sliding window"];
   for (const row of rows) {
@@ -52,11 +52,12 @@ function checkCompletions(size, columns, rows) {
       const runs = folders.filter((f) => f.startsWith(prefix) && /^\d+$/.test(f.slice(prefix.length)));
       const total = runs.length;
       if (!total || total !== counts[i]) throw new Error(`Check published runs for ${prefix}`);
-      const stopped = runs.filter((run) => {
+      const records = runs.map((run) => {
         const lines = readFileSync(join(results, run, "result.jsonl"), "utf8")
           .trim()
           .split("\n");
-        const { ops, ops_done, aborted_at_op } = JSON.parse(lines.at(-1));
+        const record = JSON.parse(lines.at(-1));
+        const { ops, ops_done, aborted_at_op } = record;
         if (
           ![ops, ops_done, aborted_at_op].every(Number.isSafeInteger) ||
           ops <= 0 ||
@@ -65,8 +66,12 @@ function checkCompletions(size, columns, rows) {
           (aborted_at_op === 0 ? ops_done !== ops : aborted_at_op !== ops_done)
         )
           throw new Error(`Check operation counts for ${run}`);
-        return aborted_at_op > 0;
-      }).length;
+        return record;
+      });
+      const stopped = records.filter((record) => record.aborted_at_op > 0).length;
+      if (size === "1m" && test === "sliding window" && notes === "none" && !library.includes("(reference)")) {
+        slidingWindow.set(library, records);
+      }
       const warning = warnings.get(test);
       const expected = warning ? Number(warning[2] ?? total) : 0;
       if (expected !== stopped || Boolean(warning) !== stopped > 0 || Number(warning?.[3] ?? total) !== total)
@@ -136,7 +141,65 @@ for (const size of ["100k", "1m"]) {
   };
 }
 
-writeFileSync(OUT, `${JSON.stringify({ findings, sizes }, null, 2)}\n`);
+// The first checkpoint is after calibration. The full table's back-to-back p99 includes later checkpoints too.
+function medianUs(values, library) {
+  if (values.length % 2 !== 1 || !values.every((value) => Number.isSafeInteger(value) && value > 0)) {
+    throw new Error(`Check p99 values for ${library}`);
+  }
+  return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+}
+
+function compareLatency() {
+  const timings = Array.from(slidingWindow, ([library, runs]) => {
+    if (runs.some((run) => run.checkpoints[0].op !== 0 || run.checkpoints[0].label !== "load")) {
+      throw new Error(`Check initial checkpoint for ${library}`);
+    }
+    const initial = medianUs(
+      runs.map((run) => run.checkpoints[0].idle_p99_us),
+      library,
+    );
+    const call = medianUs(
+      runs.map((run) => run.search.p99_us),
+      library,
+    );
+    const due = medianUs(
+      runs.map((run) => run.search.sched_p99_us),
+      library,
+    );
+    const { columns, rows } = sizes["1m"];
+    const row = rows.find((row) => row[columns.indexOf("library")] === library);
+    const shown = row[columns.indexOf("sliding window: search p99 with waits (ms)")];
+    // The benchmark prints tenths of a millisecond. Either neighboring tenth is valid at an exact midpoint.
+    const printedUs = Math.round(Number(shown.replaceAll(",", "")) * 1000);
+    if (!Number.isSafeInteger(printedUs) || Math.abs(due - printedUs) > 50) {
+      throw new Error(`Check scheduled p99 for ${library}`);
+    }
+    return { library, initial, call, due, shown };
+  });
+  const selected = ["rabitq", "svs", "diskann3"].map((name) => timings.find((item) => item.library === name));
+  const [first, second, third] = selected;
+  if (
+    !first ||
+    !second ||
+    !third ||
+    timings.some(
+      (item) => item !== first && (first.initial >= item.initial || first.call >= item.call || first.due <= item.due),
+    ) ||
+    second.due >= third.due ||
+    timings.some((item) => item !== second && item !== third && item.due <= third.due)
+  ) {
+    throw new Error("Review the sliding window latency comparison before refreshing");
+  }
+  return selected.map(({ library, initial, call, shown }) => [
+    library,
+    (initial / 1000).toFixed(3),
+    (call / 1000).toFixed(3),
+    shown,
+  ]);
+}
+
+const latency = compareLatency();
+writeFileSync(OUT, `${JSON.stringify({ findings, latency, sizes }, null, 2)}\n`);
 console.log(`${findings.split("\n").length} findings`);
 for (const [size, { rows }] of Object.entries(sizes)) {
   const missing = rows.filter((row) => row.includes("no result")).map((row) => row[0]);
