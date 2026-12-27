@@ -366,6 +366,13 @@ function shortDigest(image: string | null) {
 
 /** A paper's table: **bold** marks the best value, as in the paper, and [words](https://...) are a link. */
 function paperCell(cell: string) {
+  if (cell === "✅" || cell === "❌") {
+    return (
+      <span role="img" aria-label={cell === "✅" ? "Yes" : "No"}>
+        {cell}
+      </span>
+    );
+  }
   return cell.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:[^)\s]+\))/).map((part, index) => {
     // biome-ignore-start lint/suspicious/noArrayIndexKey: the parts of a split string have no identity but their position
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
