@@ -55,11 +55,31 @@ function column(size: keyof typeof results.sizes, name: string) {
   return index;
 }
 
-/** Whether a row can have the best figure of a column: not the reference, and it finished every run of the column's test. */
-function competes(size: keyof typeof results.sizes, name: string, row: string[]) {
-  const test = name === "load time (s)" ? "write-heavy" : name.split(":")[0];
-  if (row[column(size, "library")].includes("(reference)")) return false;
-  return !row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}:`));
+function competitors(size: keyof typeof results.sizes) {
+  return results.sizes[size].rows.filter((row) => !row[column(size, "library")].includes("(reference)"));
+}
+
+// The generator checks the notes against every run. Only "none" means both tests finished every time.
+function qualified(size: keyof typeof results.sizes) {
+  return competitors(size).filter((row) => row[column(size, "notes")] === "none");
+}
+
+function stopped(size: keyof typeof results.sizes) {
+  const groups = new Map<string, string[]>();
+  for (const row of competitors(size)) {
+    const notes = row[column(size, "notes")];
+    if (notes === "none") continue;
+    const tests = notes.split("; ").map((note) => note.split(":")[0]);
+    const key =
+      tests.length === 2 ? "both tests" : tests[0] === "write-heavy" ? "the write-heavy test" : "the sliding window";
+    const name = libraries[row[column(size, "library")]][0];
+    groups.set(key, [...(groups.get(key) ?? []), name]);
+  }
+  const list = new Intl.ListFormat("en", { type: "conjunction" });
+  return Array.from(
+    groups,
+    ([test, names]) => `${list.format(names.sort())} stopped early in at least one run of ${test}.`,
+  ).join(" ");
 }
 
 const figure = (text: string) => Number(text.replaceAll(",", ""));
@@ -68,8 +88,7 @@ const figure = (text: string) => Number(text.replaceAll(",", ""));
 function best(size: keyof typeof results.sizes, name: string) {
   const pick = name.includes("recall") ? Math.max : name.includes("(") ? Math.min : null;
   if (!pick) return null;
-  const values = results.sizes[size].rows
-    .filter((row) => competes(size, name, row))
+  const values = qualified(size)
     .map((row) => figure(row[column(size, name)]))
     .filter((value) => !Number.isNaN(value)); // "no result"
   if (!values.length) return null;
@@ -84,35 +103,26 @@ function table(size: keyof typeof results.sizes, caption: string): ProjectEditor
       const text = row[index];
       if (name === "library") {
         if (!libraries[text]) throw new Error(`streaming-vector-bench: no name for "${text}"`);
-        return libraries[text][0];
+        const [label, href] = libraries[text];
+        return `[${label}](${href})`;
       }
-      if (name.endsWith(": lowest recall@10")) {
-        const test = name.split(":")[0];
-        const library = row[column(size, "library")];
-        const initialOnly: readonly string[] = results.sizes[size].initialOnly;
-        if (initialOnly.includes(`${library}:${test}`)) return `${text} ‡`;
-        if (row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}: could not keep up`))) {
-          return `${text} †`;
-        }
-      }
-      return figure(text) === top && competes(size, name, row) ? `**${text}**` : text;
+      return figure(text) === top ? `**${text}**` : text;
     };
   };
   const cells = shown.map(([name, , second]) => {
     const first = format(name);
-    if (!second) return first;
-    const last = format(second);
-    return (row: string[]) => `${first(row)}\u00a0/\u00a0${last(row)}`;
+    const last = second && format(second);
+    return (row: string[]) => (last ? `${first(row)}\u00a0/\u00a0${last(row)}` : first(row));
   });
   return {
     type: "paperTable",
-    caption: `${caption} † At least one run stopped early. The figures cover only the work completed. ‡ All runs stopped before the first follow-up check. Recall shows only the starting score.`,
+    caption: `${caption} ${qualified(size).length} of ${competitors(size).length} libraries finished every run of both tests.`,
     columns: shown.map(([, title]) => title),
-    rows: results.sizes[size].rows.map((row) => cells.map((cell) => cell(row))),
+    rows: qualified(size).map((row) => cells.map((cell) => cell(row))),
   };
 }
 
-const competitors = results.sizes["100k"].rows.filter((row) => !row[column("100k", "library")].includes("(reference)"));
+const libraryCount = competitors("100k").length;
 
 export const streamingVectorBench: Project = {
   slug: "streaming-vector-bench",
@@ -128,7 +138,7 @@ export const streamingVectorBench: Project = {
         title: "Which library can you install and keep using while your data changes?",
         body: [
           "A vector search library finds the stored vectors closest to a query. Many applications never stop changing what they store: they add, update, and delete. Which library can you install and keep using then, because it stays fast, small, and accurate?",
-          `We test ${competitors.length} published libraries. For comparison, FAISS also scans every stored vector using 8-bit codes. It needs no graph, but rounding can change which neighbors it finds.`,
+          `We test ${libraryCount} published libraries. For comparison, FAISS also scans every stored vector using 8-bit codes. It needs no graph, but rounding can change which neighbors it finds.`,
         ],
       },
       {
@@ -166,11 +176,11 @@ export const streamingVectorBench: Project = {
                 "❌",
                 "19 algorithms, most of them research code",
               ],
-              [`[This benchmark](${repo})`, "✅", "✅", "✅", `${competitors.length} published libraries`],
+              [`[This benchmark](${repo})`, "✅", "✅", "✅", `${libraryCount} published libraries`],
             ],
             wrapLast: true,
           },
-          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** The tables show peak and end memory alongside build time, recall, and search time.\n- **Figures, not a verdict.** The tables give what was measured, also when a library falls behind. You decide what is good enough for your use.",
+          "- **Updates.** A stored row gets a new vector under the same id, as when a text is edited. Many libraries have no call for it and must remove the row and add it again.\n- **Libraries as you install them.** Published libraries with their own default build settings, all brought to the same recall target.\n- **Memory beside speed.** The tables show peak and end memory alongside build time, recall, and search time.\n- **Completion.** At each size, a library must finish every run of both tests to appear in the table.",
           "We found no other study that runs this many published libraries through the same adds, updates, and deletes, and also reports memory. Others go further in size (up to a billion vectors) and in the number of data sets.",
         ],
       },
@@ -183,15 +193,14 @@ export const streamingVectorBench: Project = {
           "All libraries receive the same 32-bit vectors and queries. Recall@10 is the fraction of the ten true nearest neighbors a search finds, measured against those originals. We choose the lowest search effort that reaches 0.97 on separate queries after the initial build. **Lowest recall** is the worst checkpoint reached in each run, including the initial check.",
           `**Vector form** describes the search index. It stays the same across runs for each library. Some libraries also keep the originals. Where available, we try 8-bit storage first and use a wider format if the library cannot reach the target. [See the formats and why they differ](${docs}/libraries.md).`,
           "**Initial build** measures how long it takes to ingest the starting vectors from RAM and make them searchable in the write-heavy test. It excludes library startup, separately timed disk flushes, and search tuning. Later rebuilds count toward the stream. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
-          "**Memory (peak / end)** shows the highest memory use we recorded and how much remained resident with the index still open. At the end of the stream, or at an early stop, we ask the C allocator to return unused memory before taking the second reading. Both figures subtract the test driver’s baseline. They include runtime overhead. For Lucene and JVector, this includes resident Java heap pages, even if they hold no live objects. The C allocator cannot release those pages.",
-          `Each figure is the median of three runs, or five under the [repeat rule](${docs}/method.md#repeats). If an operation finishes more than 30 seconds late, the run stops. Its measurements up to that point still count. **Bold** marks the best median among libraries that finished every run of that test. We compare peak and end memory separately. The FAISS scan is a reference only.`,
-          `[Full tables](${docs}/results.md) and [individual runs](${repo}/tree/main/results) are available in [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
+          "**Memory (peak / end)** shows the highest memory use we recorded and how much remained resident with the index still open. At the end of the stream, we ask the C allocator to return unused memory before taking the second reading. Both figures subtract the test driver’s baseline. They include runtime overhead. For Lucene and JVector, this includes resident Java heap pages, even if they hold no live objects. The C allocator cannot release those pages.",
+          `We fix the rate at 300 operations per second to compare how well libraries keep up under the same load. A single rate cannot tell us their maximum throughput. A run stops if a scheduled operation finishes more than 30 seconds late, including time spent waiting. The sliding window’s burst of deletes runs without a schedule, outside this cutoff. At each size, we show medians only for libraries that **finished every run of both tests**. Each test has three runs or five under the [repeat rule](${docs}/method.md#repeats). **Bold** marks the best median in each column. We compare peak and end memory separately. The separate FAISS scan is a reference. It stopped early in the smaller sliding window and in both larger tests.`,
+          `The [full tables](${docs}/results.md) include measurements up to each stop. Find the [individual runs](${repo}/tree/main/results) in [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
           withLibraryLinks(results.findings),
           table("100k", "100,000 vectors."),
-          table(
-            "1m",
-            "1,000,000 vectors. In the sliding window, all three ScaNN runs stopped early. Only one reached a recall check after writes began.",
-          ),
+          withLibraryLinks(stopped("100k")),
+          table("1m", "1,000,000 vectors."),
+          withLibraryLinks(stopped("1m")),
         ],
       },
       {
@@ -204,7 +213,7 @@ export const streamingVectorBench: Project = {
           "**Sliding window:** a collection of constant size whose oldest rows give way to new ones, with some updates and one burst of deletes halfway; it runs on the slower efficiency cores.",
           "An update gives a stored row a new vector under the same id. In the write-heavy test it is the vector of another text. In the sliding window it is the old vector moved 10 to 30% of the way toward the vector of another text, as after an edit.",
           "So compare libraries within a test, not the times of one test with those of the other.",
-          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers ([Cohere embeddings](https://docs.cohere.com/docs/embeddings) of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
+          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers ([Cohere embeddings](https://docs.cohere.com/docs/embeddings) of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). The smaller sliding window starts and ends with 100,000 vectors. Over 810,000 operations (about 45 minutes at that pace), it adds 306,774 vectors and deletes just as many. Some new rows therefore leave the window too. At 1,000,000 vectors the window replaces a little more than half the collection, so it says less about very long use there.",
         ],
       },
       {

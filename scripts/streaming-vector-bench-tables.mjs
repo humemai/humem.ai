@@ -1,5 +1,5 @@
 // Turns the findings and the two result tables of the streaming-vector-bench README into the JSON that the research page
-// reads. The findings are the list under "### What stands out", so they change together with the tables.
+// reads. Only the findings about complete tests and completion counts belong on the page.
 // The README gives peak memory. The full tables in docs/results.md also give memory after the stream ends.
 //
 //     node scripts/streaming-vector-bench-tables.mjs <path to the benchmark's README.md>
@@ -15,44 +15,64 @@ const text = readFileSync(readme, "utf8").replaceAll("\r\n", "\n");
 
 // The list, and the one paragraph after it, end at the next heading. A finding is one line; anything else stops the script.
 const section = text.match(/^### What stands out\n\n([\s\S]*?)\n\n(.+)\n\n#/m);
-const findings = section?.[1];
-if (!findings?.split("\n").every((line) => line.startsWith("- ")) || section[2].startsWith("- "))
+const lines = section?.[1].split("\n");
+if (!lines?.every((line) => line.startsWith("- ")) || section[2].startsWith("- "))
   throw new Error(`"### What stands out" in ${readme} is not a list of one-line findings with one paragraph after it`);
 
-// The summary tells us which tests stopped early. Only the raw checkpoints tell us whether recall
-// was ever measured after the initial build. Use the published result folders, including replacement runs.
+// Counts come from the rows below. Omit findings with figures from libraries that stopped in either test.
+// Review these headings and their contents when refreshing from a new release.
+const titles = ["Shortest waits: SVS and DiskANN3", "Peak memory differs by a factor of six."];
+const findings = titles
+  .map((title) => {
+    const matches = lines.filter((line) => line.startsWith(`- **${title}**`));
+    if (matches.length !== 1) throw new Error(`Review the findings before refreshing: ${title}`);
+    return matches[0];
+  })
+  .join("\n");
+
+// Check the denominator and each stop against the release. A note without a count means every run stopped.
 const results = join(dirname(readme), "results");
 const folders = readdirSync(results);
-function initialChecksOnly(size, columns, rows) {
-  const keys = [];
+function checkCompletions(size, columns, rows) {
+  const tests = ["write-heavy", "sliding window"];
   for (const row of rows) {
     const library = row[columns.indexOf("library")];
     const notes = row[columns.indexOf("notes")];
-    // The benchmark writes "none" for a completed row. Missing status must not silently imply completion.
-    if (!notes || notes === "no result") throw new Error(`table:${size}: missing run notes for ${library}`);
-    if (notes === "none") continue;
-    const counts = row[columns.indexOf("runs")].split(" + ").map(Number);
-    for (const note of notes.split("; ")) {
-      const match = /^(write-heavy|sliding window): could not keep up, stopped early(?: \(\d+ of \d+ runs\))?$/.exec(
-        note,
-      );
-      if (!match) throw new Error(`Handle this warning before refreshing the page: ${note}`);
-      const write = match[1] === "write-heavy";
-      const prefix = `${library.replace(/ \(reference\)$/, "")}-${size}-${write ? "write" : "aging"}-r`;
+    const counts = row[columns.indexOf("runs")]?.split(" + ").map(Number);
+    if (!notes || counts?.length !== 2) throw new Error(`Missing notes or run counts for ${library}`);
+    const warnings = new Map();
+    for (const note of notes === "none" ? [] : notes.split("; ")) {
+      const match =
+        /^(write-heavy|sliding window): could not keep up, stopped early(?: \((\d+) of (\d+) runs\))?$/.exec(note);
+      if (!match || warnings.has(match[1])) throw new Error(`Check run warning for ${library}: ${note}`);
+      warnings.set(match[1], match);
+    }
+    for (const [i, test] of tests.entries()) {
+      const prefix = `${library.replace(/ \(reference\)$/, "")}-${size}-${i ? "aging" : "write"}-r`;
       const runs = folders.filter((f) => f.startsWith(prefix) && /^\d+$/.test(f.slice(prefix.length)));
-      if (!runs.length || runs.length !== counts[write ? 0 : 1]) throw new Error(`Check published runs for ${prefix}`);
-      const initial = runs.map((run) => {
+      const total = runs.length;
+      if (!total || total !== counts[i]) throw new Error(`Check published runs for ${prefix}`);
+      const stopped = runs.filter((run) => {
         const lines = readFileSync(join(results, run, "result.jsonl"), "utf8")
           .trim()
           .split("\n");
-        const { checkpoints } = JSON.parse(lines.at(-1));
-        if (checkpoints[0]?.op !== 0) throw new Error(`Missing initial checkpoint in ${run}`);
-        return checkpoints.length === 1;
-      });
-      if (initial.every(Boolean)) keys.push(`${library}:${match[1]}`);
+        const { ops, ops_done, aborted_at_op } = JSON.parse(lines.at(-1));
+        if (
+          ![ops, ops_done, aborted_at_op].every(Number.isSafeInteger) ||
+          ops <= 0 ||
+          ops_done <= 0 ||
+          ops_done > ops ||
+          (aborted_at_op === 0 ? ops_done !== ops : aborted_at_op !== ops_done)
+        )
+          throw new Error(`Check operation counts for ${run}`);
+        return aborted_at_op > 0;
+      }).length;
+      const warning = warnings.get(test);
+      const expected = warning ? Number(warning[2] ?? total) : 0;
+      if (expected !== stopped || Boolean(warning) !== stopped > 0 || Number(warning?.[3] ?? total) !== total)
+        throw new Error(`Stop counts disagree for ${prefix}`);
     }
   }
-  return keys;
 }
 
 function readTable(source, label) {
@@ -106,8 +126,8 @@ for (const size of ["100k", "1m"]) {
   const { columns, rows } = readTable(text, `table:${size}`);
   addEndMemory(size, "write", "write-heavy", columns, rows);
   addEndMemory(size, "aging", "sliding window", columns, rows);
+  checkCompletions(size, columns, rows);
   sizes[size] = {
-    initialOnly: initialChecksOnly(size, columns, rows),
     columns,
     rows: rows.map((row) => {
       // "none" is a real answer in "notes" and a missing value anywhere else.
