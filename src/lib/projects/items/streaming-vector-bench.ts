@@ -72,8 +72,9 @@ function best(size: keyof typeof results.sizes, name: string) {
   if (!pick) return null;
   const values = results.sizes[size].rows
     .filter((row) => competes(size, name, row))
-    .map((row) => figure(row[column(size, name)]));
-  if (!values.length || values.some(Number.isNaN)) throw new Error(`streaming-vector-bench: no best figure in ${name}`);
+    .map((row) => figure(row[column(size, name)]))
+    .filter((value) => !Number.isNaN(value)); // "no result"
+  if (!values.length) return null;
   return pick(...values);
 }
 
