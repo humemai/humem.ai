@@ -21,7 +21,7 @@ From 720px up a benchmark table is as wide as its columns need: never narrower t
 
 Headers wrap only when the table is out of room. They never break inside a hyphenated word ("NEW-ORDER", "1-HOP"), and the direction arrow stays with the word before it. Below 40rem (640px) each row becomes its own labelled card.
 
-On Streaming Vector Bench, each test has one memory column with peak and end values separated by a slash. At each size only libraries that finished every run of both tests appear in the table. Peak and end each have their own bold minimum. The caption gives the number that finished, and text below names those that stopped and the affected tests. The operation comparison uses a check and a cross with accessible yes and no labels.
+On Streaming Vector Bench, the short latency comparison puts three timings side by side for the million-vector sliding window. In the size tables each test has one memory column with peak and end values separated by a slash. At each size only libraries that finished every run of both tests appear in the table. Peak and end each have their own bold minimum. The caption gives the number that finished, and text below names those that stopped and the affected tests. The operation comparison uses a check and a cross with accessible yes and no labels.
 
 The rule lives in `.benchmarkScroll` in `src/components/editorial-sections.module.css`.
 
