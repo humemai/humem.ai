@@ -38,7 +38,7 @@ function table(size: keyof typeof results.sizes, caption: string): ProjectEditor
   };
 }
 
-const competitors = results.sizes["100k"].rows.filter((row) => !row[0].includes("(reference)"));
+const competitors = results.sizes["100k"].rows.filter((row) => !row[column("100k", "library")].includes("(reference)"));
 
 export const streamingVectorBench: Project = {
   slug: "streaming-vector-bench",
