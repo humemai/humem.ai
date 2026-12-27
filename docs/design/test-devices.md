@@ -27,6 +27,21 @@ query in `src/**/*.css` (560, 640, 720, 920, 1024 and 1200 px).
 
 Shares are from StatCounter, August 2026.
 
+## Which pages run
+
+On pull requests, the workflow compares the proposed merge with its base commit. Only the browser step changes. It still checks all six devices, in both light and dark mode for each selected page.
+
+| Existing file edited | Browser coverage |
+| --- | --- |
+| News article | The post, news listing, and home page |
+| Project item or Streaming Vector Bench results | The canonical project page, both section indexes, and home page, since cards can appear in both sections |
+| News image, project image, or paper figure | Every page whose built HTML references the image, including optimized image URLs |
+| Shared code, styles, config, other paths, additions, deletions, or moves | Full suite |
+
+Selections combine across a pull request. If the base is unavailable, an image has no known consumer, or any change cannot be mapped, the full suite runs. Look for `affected pages` or `full browser suite` in the job log. Run `node --test scripts/precheck-scope.test.mjs` to check the selection rules.
+
+Local `npm run precheck`, pushes to main, daily checks, and manual workflow runs check the full sitemap in light mode and the core pages in dark mode as well.
+
 ## Notes
 
 - The two desktop rows share one user agent string. Nothing in the string encodes

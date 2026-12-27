@@ -1,7 +1,7 @@
 name: precheck
 
 # The slow checks of `npm run precheck` (scripts/precheck.mjs): lint, the production build, the redirect ledger, the sitemap,
-# and every page on the six test devices in docs/design/test-devices.md. Vercel only builds the site, so without this a
+# and browser checks on all six devices, limited to affected pages for isolated content edits on PRs. Vercel only builds the site, so without this a
 # cropped image, a broken image or a bad redirect is found after it is live.
 # It runs on a pull request, after each merge to main, and once a day (02:37 UTC), so a change outside the repository is seen within a day (#199).
 on:
@@ -53,6 +53,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v7
         with:
@@ -75,7 +77,11 @@ jobs:
       - name: Install Chromium
         run: uvx --from "playwright==${PLAYWRIGHT_VERSION}" playwright install --with-deps chromium
 
+      - run: node --test scripts/precheck-scope.test.mjs
+
       - run: npm run precheck
+        env:
+          PRECHECK_BASE: ${{ github.event.pull_request.base.sha }}
 
   # A failed run on main or on the schedule opens one issue per workflow (or comments on the open one), so a failure nobody was watching
   # for is seen. It posts nothing else and uses no key: the token of the run, issues: write on this job only.

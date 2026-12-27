@@ -1,6 +1,7 @@
 """Rendered check for scripts/precheck.mjs: the devices in docs/design/test-devices.md.
 
-Every page in the sitemap is loaded on every device in the light scheme, and the core pages also in the dark scheme.
+By default, check the full sitemap in light mode and the core pages in dark mode too.
+If paths follow the base URL, check those pages in both modes on all devices.
 Fails on horizontal overflow, console errors, an index page with no cards, a page without exactly one h1, a broken image,
 an image without an alt attribute, and a cropped illustration: an `object-fit: cover` image with one ground color in
 its four corners (an illustration or a figure, not a photo) whose content the box cuts off (see docs/design/image-generation.md).
@@ -51,6 +52,11 @@ core_pages = [
 sitemap = urllib.request.urlopen(base + "/sitemap.xml").read().decode()
 listed = [urllib.parse.urlparse(u).path or "/" for u in re.findall(r"<loc>([^<]+)</loc>", sitemap)]
 pages = list(dict.fromkeys(core_pages + listed))
+selected = sys.argv[2:]
+if selected:
+    if not set(selected).issubset(pages):
+        sys.exit("selected a page outside the sitemap and core pages")
+    pages = selected
 cards_expected = {"/", "/software", "/research"}
 
 # Runs in the page. Loads every lazy image, then reports broken images, images without alt, and cropped illustrations.
@@ -110,7 +116,7 @@ with sync_playwright() as p:
         for scheme in ("light", "dark"):
             context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=dpr, color_scheme=scheme)
             for path in pages:
-                if scheme == "dark" and path not in core_pages:
+                if scheme == "dark" and not selected and path not in core_pages:
                     continue
                 page = context.new_page()
                 errors = []
