@@ -3,7 +3,7 @@ import { humemdbBlob, humemdbDocsUrl, humemdbRepoUrl } from "../shared";
 
 // The research page of HumemDB: the question, what was decided, how the answers are checked, and the findings of the
 // research notes in humemai/humemdb. The software page (humemdb-software.ts) says what the release does and how to install
-// it. Every figure here comes from the tag 0.8.1 of that repository (docs/, the notes under docs/research/, the outcome
+// it. Every figure here comes from the tag 0.9.0 of that repository (docs/, the notes under docs/research/, the outcome
 // lists of crates/humemdb-conformance/tests/, and the reports under bench/), and was checked against those files by
 // script when it was written.
 const note = (name: string) => humemdbBlob(`docs/research/${name}`);
@@ -47,7 +47,7 @@ export const humemdb: Project = {
           "A wrong answer without an error is the worst thing a database can do, so this is what we check most. Neo4j's recorded answers on the same graphs are the reference, together with the [openCypher test suite](https://github.com/opencypher/openCypher/tree/main/tck).",
           {
             type: "paperTable",
-            caption: "What HumemDB 0.8.1 does with each set of Cypher statements.",
+            caption: "What HumemDB 0.9.0 does with each set of Cypher statements.",
             columns: ["Statements", "Right", "Refused, with the fix", "Wrong"],
             rows: [
               ["711 reads, searches, and schema commands, against Neo4j", "649", "62", "0"],
@@ -81,8 +81,8 @@ export const humemdb: Project = {
         eyebrow: "Status",
         title: "Released, and still early.",
         body: [
-          "HumemDB is [on PyPI](https://pypi.org/project/humemdb/), and the latest release is 0.8.1. The API will still change. The [software page](/software/humemdb) says how to install it and what it does.",
-          "The next steps are a small server, so that several programs can share one file, and ready connections for the frameworks that agents are built with. The work happens in the open, in the [issues](https://github.com/humemai/humemdb/issues) and [milestones](https://github.com/humemai/humemdb/milestones) of the repository.",
+          "HumemDB is [on PyPI](https://pypi.org/project/humemdb/), and the latest release is 0.9.0. The API will still change. The [software page](/software/humemdb) says how to install it and what it does.",
+          "Since 0.9.0 a small server lets several programs and agents share one file. Next come ready connections for the frameworks that agents are built with. The work happens in the open, in the [issues](https://github.com/humemai/humemdb/issues) and [milestones](https://github.com/humemai/humemdb/milestones) of the repository.",
         ],
       },
     ],
