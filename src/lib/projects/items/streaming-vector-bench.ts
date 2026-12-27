@@ -1,7 +1,7 @@
 import results from "../../../data/streaming-vector-bench.json";
 import type { Project, ProjectEditorialBodyBlock } from "../types";
 
-// The research page of streaming-vector-bench. The result tables are generated from the benchmark's README by
+// The research page of streaming-vector-bench. The findings and the result tables are generated from the benchmark's README by
 // scripts/streaming-vector-bench-tables.mjs; the text follows its README.md and docs/ (method, fairness, related-work,
 // limits, machine). The references were checked against their arXiv, DOI, or repository pages on 2026-12-26.
 const repo = "https://github.com/humemai/streaming-vector-bench";
@@ -88,11 +88,9 @@ export const streamingVectorBench: Project = {
         eyebrow: "Results",
         title: "One table for each size, with both tests side by side.",
         body: [
-          "After loading, each library gets the lowest search effort that reaches a recall@10 of 0.97 (recall@10 is the share of the true 10 nearest vectors that a search returns). That effort then stays the same, and the tables show what came out while the vectors changed. **Lowest recall** is the worst checkpoint. **Search p99** is the slowest 1% of searches, including the wait behind a write or a clean-up. **Vector form** is how many bits a library stores for each number: every library starts with 8 and takes more only when it cannot reach 0.97.",
+          "After loading, each library gets the lowest search effort that reaches a recall@10 of 0.97 (recall@10 is the share of the true 10 nearest vectors that a search returns). That effort then stays the same, and the tables show what came out while the vectors changed. **Lowest recall** is the worst checkpoint. **Search p99** is the time that 99% of the searches stay within, including the wait behind a write or a clean-up. **Vector form** is how many bits a library stores for each number: every library starts with 8 and takes more only when it cannot reach 0.97.",
           "Read recall first: a library that lost recall did less work for each search, so its times do not compare with the others. A run stops early when a library falls more than 30 seconds behind, and the notes say so. Each figure is the median of the runs with a result, and the Runs column gives their number for write-heavy plus sliding window. Read small differences as equal.",
-          // findings: generated from the result files, the same text as in the README of the benchmark
-          "- **Size changes the picture.** At 100,000 vectors, 12 of the 14 libraries finished both tests in every run. At 1,000,000 it was 8: DiskANN3, FAISS, hnswlib, NGT, Qdrant Edge, RaBitQ-Library, SVS, and USearch. Lucene, ScaNN, VSAG, and zvec finished only the write-heavy test in every run there, and JVector and Lance neither.\n- **Shortest waits: SVS and DiskANN3**, in both tests and at both sizes. At 1,000,000 vectors their search p99 with waits was 1.0 and 0.9 ms in the write-heavy test, and 3.0 and 3.2 ms in the sliding window. SVS needed 7,670 and 6,232 MiB for it, DiskANN3 2,204 and 1,780 MiB.\n- **Peak memory differs by a factor of six.** Among the libraries that finished every run at 1,000,000 vectors, it went from 2,168 MiB (USearch) to 13,806 MiB (RaBitQ-Library) in the write-heavy test.\n- **Recall held for all but one.** Every library but USearch stayed at 0.956 or above at its worst checkpoint (a run that stopped early covers only its first part). USearch fell to 0.944 and 0.940 at 100,000 vectors, and to 0.947 and 0.958 at 1,000,000.\n- **Clean-up causes many of the long waits.** JVector's writes wait for its clean-up, which took 9 to 13 seconds at its longest at 100,000 vectors and 75 to 148 seconds at 1,000,000. zvec's `optimize()` and the rebuild of RaBitQ-Library run beside the searches but share their CPU time: at 1,000,000 vectors, zvec's was busy for 36 to 41% of the write-heavy test, and RaBitQ-Library's for 91 to 92% of the sliding window. VSAG has no clean-up in the form shown, and ended the sliding window at 100,000 vectors with more than three dead rows for each live one.\n- **An exact scan can be enough for a small collection with few searches.** At 100,000 vectors it finished the write-heavy test with a p99 of 22 ms, recall of 0.990, and 142 MiB. With more searches (sliding window) and at 1,000,000 vectors it fell behind.",
-          // end of findings
+          results.findings,
           table("100k", "100,000 vectors."),
           table("1m", "1,000,000 vectors."),
         ],
