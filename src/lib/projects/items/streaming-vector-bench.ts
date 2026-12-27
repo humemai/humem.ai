@@ -76,35 +76,6 @@ function best(size: keyof typeof results.sizes, name: string) {
   return pick(...values);
 }
 
-// The source gives totals in test order. An early stop without a count applies to every run of that test.
-// Fall back to the original columns for the whole table if a count is missing or a new warning appears.
-function finishedRuns(size: keyof typeof results.sizes, row: string[]) {
-  const runs = row[column(size, "runs")];
-  const notes = row[column(size, "notes")];
-  if (!/^[1-9]\d* \+ [1-9]\d*$/.test(runs)) return null;
-  const totals = runs.split(" + ").map(Number);
-  const finished = [...totals];
-  if (notes !== "none") {
-    for (const note of notes.split("; ")) {
-      const match =
-        /^(write-heavy|sliding window): could not keep up, stopped early(?: \((\d+) of (\d+) runs\))?$/.exec(note);
-      if (!match) return null;
-      const i = match[1] === "write-heavy" ? 0 : 1;
-      const stopped = match[2] ? Number(match[2]) : totals[i];
-      if (
-        finished[i] !== totals[i] ||
-        stopped < 1 ||
-        stopped > totals[i] ||
-        (match[3] && Number(match[3]) !== totals[i])
-      ) {
-        return null;
-      }
-      finished[i] -= stopped;
-    }
-  }
-  return finished.map((count, i) => `${count} of ${totals[i]}`);
-}
-
 function table(size: keyof typeof results.sizes, caption: string): ProjectEditorialBodyBlock {
   const indexes = shown.map(([name]) => column(size, name));
   const bests = shown.map(([name]) => best(size, name));
@@ -114,21 +85,23 @@ function table(size: keyof typeof results.sizes, caption: string): ProjectEditor
       if (!libraries[text]) throw new Error(`streaming-vector-bench: no name for "${text}"`);
       return libraries[text][0];
     }
-    return figure(text) === bests[i] && competes(size, shown[i][0], row) ? `**${text}**` : text;
+    const name = shown[i][0];
+    if (name.endsWith(": lowest recall@10")) {
+      const test = name.split(":")[0];
+      const library = row[column(size, "library")];
+      const initialOnly: readonly string[] = results.sizes[size].initialOnly;
+      if (initialOnly.includes(`${library}:${test}`)) return `${text} ‡`;
+      if (row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}: could not keep up`))) {
+        return `${text} †`;
+      }
+    }
+    return figure(text) === bests[i] && competes(size, name, row) ? `**${text}**` : text;
   };
-  const rows = results.sizes[size].rows;
-  const counts = rows.map((row) => finishedRuns(size, row));
-  const compact = counts.every((pair) => pair !== null);
-  const headers = compact ? ["Write-heavy: runs finished", "Sliding window: runs finished"] : ["Runs", "Notes"];
   return {
     type: "paperTable",
-    caption: compact ? caption : `${caption} Runs are listed in write-heavy + sliding window order.`,
-    columns: [...shown.map(([, title]) => title), ...headers],
-    rows: rows.map((row, i) => [
-      ...indexes.map((_, j) => cell(row, j)),
-      ...(compact ? counts[i] : [row[column(size, "runs")], row[column(size, "notes")]]),
-    ]),
-    wrapLast: !compact,
+    caption: `${caption} † At least one run stopped early in this test. ‡ Every run stopped before the first recall check after writes began, so only initial recall is shown.`,
+    columns: shown.map(([, title]) => title),
+    rows: results.sizes[size].rows.map((row) => indexes.map((_, i) => cell(row, i))),
   };
 }
 
@@ -200,10 +173,10 @@ export const streamingVectorBench: Project = {
         eyebrow: "Results",
         title: "One table for each size, with both tests side by side.",
         body: [
-          "Recall@10 is the fraction of the ten true nearest neighbors a search finds. After building the index, we choose the lowest search effort that reaches 0.97 on separate queries. **Lowest recall** shows how well that setting holds up during writes. We take each run’s worst checkpoint, then the median across runs.",
-          `**Vector form** stays the same across runs for each library. Where available, we try 8-bit storage first and use a wider format if the library cannot reach the target. [See the formats and why they differ](${docs}/libraries.md).`,
+          "All libraries receive the same 32-bit vectors and queries. Recall@10 is the fraction of the ten true nearest neighbors a search finds, measured against those originals. We choose the lowest search effort that reaches 0.97 on separate queries after the initial build. **Lowest recall** is the worst checkpoint reached in each run, including the initial check.",
+          `**Vector form** describes the search index. It stays the same across runs for each library. Some libraries also keep the originals. Where available, we try 8-bit storage first and use a wider format if the library cannot reach the target. [See the formats and why they differ](${docs}/libraries.md).`,
           "**Initial build** measures how long it takes to ingest and index the starting vectors from memory in the write-heavy test. **Peak memory** excludes the test driver’s input buffer. **Search p99** is the time within which 99% of searches finish, including waits behind writes and cleanup.",
-          "**Runs finished** shows how many runs reached the end of each test. A run stops if an operation finishes more than 30 seconds late. Its figures cover only the part it completed. **Bold** marks the best median among libraries that finished every run of that test. The FAISS scan is a reference only. Treat small differences as ties.",
+          `Each figure is the median of three runs, or five under the [repeat rule](${docs}/method.md#repeats). If an operation finishes more than 30 seconds late, the run stops. Its measurements up to that point still count. **Bold** marks the best median among libraries that finished every run of that test. The FAISS scan is a reference only.`,
           `[Full tables](${docs}/results.md) and [individual runs](${repo}/tree/main/results) are available in [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
           withLibraryLinks(results.findings),
           table("100k", "100,000 vectors."),
@@ -229,7 +202,7 @@ export const streamingVectorBench: Project = {
         eyebrow: "Fairness",
         title: "What is equal, what is not, and the machine.",
         body: [
-          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own [default settings](https://github.com/humemai/streaming-vector-bench/blob/main/kit/settings.tsv). A library has three runs of each test, or five when the first three did not agree, by a [rule that was fixed before the runs](https://github.com/humemai/streaming-vector-bench/blob/main/docs/method.md#repeats).",
+          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own [default settings](https://github.com/humemai/streaming-vector-bench/blob/main/kit/settings.tsv). We add two runs if the first three disagree on a preset check, such as whether the stream finished or search p99 exceeded 100 ms.",
           "[Not everything is equal](https://github.com/humemai/streaming-vector-bench/blob/main/docs/fairness.md). RaBitQ-Library needs the original vectors for rebuilds, so we count them in its memory even though the driver holds them. We wrote the [adapters](https://github.com/humemai/streaming-vector-bench/tree/main/adapters) that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Some libraries run on a Java virtual machine, and their memory mostly shows the heap they were given. Several runs share the machine at once.",
           "All runs are on [one machine](https://github.com/humemai/streaming-vector-bench/blob/main/docs/machine.md): an Intel Core Ultra 7 265 with 8 performance cores and 12 efficiency cores, 62 GiB of memory, a solid state disk, and Ubuntu 26.04.1 LTS.",
         ],
