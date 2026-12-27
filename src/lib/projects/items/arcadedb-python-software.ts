@@ -73,7 +73,7 @@ export const arcadeDbPythonSoftware: Project = {
         eyebrow: "Paper",
         title: "The design and the measurements.",
         body: [
-          "Our [SciPy paper](https://proceedings.scipy.org/articles/fwvt2525) describes the bindings and measures them against [SQLite](https://sqlite.org/), [DuckDB](https://duckdb.org/), [LadybugDB](https://ladybugdb.com/), and [Chroma](https://www.trychroma.com/). It is on the [ArcadeDB in Python research page](/research/arcadedb-python).",
+          "Our [SciPy paper](https://arxiv.org/abs/2611.07971) describes the bindings and measures them against [SQLite](https://sqlite.org/), [DuckDB](https://duckdb.org/), [LadybugDB](https://ladybugdb.com/), and [Chroma](https://www.trychroma.com/). It is on the [ArcadeDB in Python research page](/research/arcadedb-python).",
         ],
       },
     ],
