@@ -364,12 +364,20 @@ function shortDigest(image: string | null) {
   return `${image.slice(0, at)}@${image.slice(at + 8, at + 20)}…`;
 }
 
-/** A paper's table: **bold** marks the best value, as in the paper. */
+/** A paper's table: **bold** marks the best value, as in the paper, and [words](https://...) are a link. */
 function paperCell(cell: string) {
-  return cell.split(/(\*\*[^*]+\*\*)/).map((part, index) =>
-    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a split string have no identity but their position
-    part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : part,
-  );
+  return cell.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:[^)\s]+\))/).map((part, index) => {
+    // biome-ignore-start lint/suspicious/noArrayIndexKey: the parts of a split string have no identity but their position
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    const link = part.match(/^\[([^\]]+)\]\((https:[^)\s]+)\)$/);
+    if (!link) return part;
+    return (
+      <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer">
+        {link[1]}
+      </a>
+    );
+    // biome-ignore-end lint/suspicious/noArrayIndexKey: see above
+  });
 }
 
 export function EditorialPaperTable({
@@ -400,7 +408,7 @@ export function EditorialPaperTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row[0]}>
-                <th scope="row">{row[0]}</th>
+                <th scope="row">{paperCell(row[0])}</th>
                 {row.slice(1).map((cell, index) => (
                   <td
                     key={columns[index + 1]}

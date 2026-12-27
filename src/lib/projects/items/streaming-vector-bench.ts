@@ -6,6 +6,36 @@ import type { Project, ProjectEditorialBodyBlock } from "../types";
 // limits, machine). The references were checked against their arXiv, DOI, or repository pages on 2026-12-26.
 const repo = "https://github.com/humemai/streaming-vector-bench";
 
+const docs = `${repo}/blob/main/docs`;
+const doi = "https://doi.org/10.5281/zenodo.25678801";
+
+// The names in the benchmark's tables, as each project writes its own name, and its home.
+const libraries: Record<string, [name: string, href: string]> = {
+  diskann3: ["DiskANN3", "https://github.com/microsoft/DiskANN"],
+  faiss: ["FAISS", "https://github.com/facebookresearch/faiss"],
+  hnswlib: ["hnswlib", "https://github.com/nmslib/hnswlib"],
+  jvector: ["JVector", "https://github.com/datastax/jvector"],
+  lance: ["Lance", "https://github.com/lance-format/lance"],
+  lucene: ["Lucene", "https://lucene.apache.org/"],
+  ngt: ["NGT", "https://github.com/NGT-labs/NGT"],
+  qdrant: ["Qdrant Edge", "https://qdrant.tech/documentation/edge/"],
+  rabitq: ["RaBitQ-Library", "https://github.com/VectorDB-NTU/RaBitQ-Library"],
+  scann: ["ScaNN", "https://github.com/google-research/google-research/tree/master/scann"],
+  svs: ["SVS", "https://github.com/intel/ScalableVectorSearch"],
+  usearch: ["USearch", "https://github.com/unum-cloud/usearch"],
+  vsag: ["VSAG", "https://github.com/antgroup/vsag"],
+  zvec: ["zvec", "https://github.com/alibaba/zvec"],
+  "faiss-flat (reference)": ["Exact scan (reference)", "https://github.com/facebookresearch/faiss"],
+};
+
+/** The text with the first mention of every library as a link. */
+function withLibraryLinks(text: string) {
+  return Object.values(libraries).reduce(
+    (out, [name, href]) => out.replace(new RegExp(`(?<![\\w[-])${name}(?![\\w-])`), `[${name}](${href})`),
+    text,
+  );
+}
+
 // The columns of the generated table that the page shows, with shorter titles. The full tables have the rest.
 const shown = [
   ["library", "Library"],
@@ -27,13 +57,42 @@ function column(size: keyof typeof results.sizes, name: string) {
   return index;
 }
 
+/** Whether a row can have the best figure of a column: not the reference, and it finished every run of the column's test. */
+function competes(size: keyof typeof results.sizes, name: string, row: string[]) {
+  const test = name.split(":")[0];
+  if (row[column(size, "library")].includes("(reference)")) return false;
+  return !row[column(size, "notes")].split("; ").some((note) => note.startsWith(`${test}:`));
+}
+
+const figure = (text: string) => Number(text.replaceAll(",", ""));
+
+/** The best figure of a column, or null for a column without one. The columns with a unit are times and memory. */
+function best(size: keyof typeof results.sizes, name: string) {
+  const pick = name.includes("recall") ? Math.max : name.includes("(") ? Math.min : null;
+  if (!pick) return null;
+  const values = results.sizes[size].rows
+    .filter((row) => competes(size, name, row))
+    .map((row) => figure(row[column(size, name)]));
+  if (!values.length || values.some(Number.isNaN)) throw new Error(`streaming-vector-bench: no best figure in ${name}`);
+  return pick(...values);
+}
+
 function table(size: keyof typeof results.sizes, caption: string): ProjectEditorialBodyBlock {
   const indexes = shown.map(([name]) => column(size, name));
+  const bests = shown.map(([name]) => best(size, name));
+  const cell = (row: string[], i: number) => {
+    const text = row[indexes[i]];
+    if (shown[i][0] === "library") {
+      if (!libraries[text]) throw new Error(`streaming-vector-bench: no name for "${text}"`);
+      return libraries[text][0];
+    }
+    return figure(text) === bests[i] && competes(size, shown[i][0], row) ? `**${text}**` : text;
+  };
   return {
     type: "paperTable",
     caption,
     columns: shown.map(([, title]) => title),
-    rows: results.sizes[size].rows.map((row) => indexes.map((index) => row[index])),
+    rows: results.sizes[size].rows.map((row) => indexes.map((_, i) => cell(row, i))),
     wrapLast: true,
   };
 }
@@ -54,7 +113,7 @@ export const streamingVectorBench: Project = {
         title: "Which library can you install and keep using while your data changes?",
         body: [
           "A vector search library finds the stored vectors closest to a query. Many applications never stop changing what they store: they add, update, and delete. Which library can you install and keep using then, because it stays fast, small, and accurate?",
-          "An exact scan, which compares the query with every stored vector, is the reference line in the results.",
+          `We test ${competitors.length} published libraries. An exact scan, which compares the query with every stored vector, is the reference line in the results.`,
         ],
       },
       {
@@ -69,12 +128,30 @@ export const streamingVectorBench: Project = {
             caption: "What each benchmark changes, and what it compares. The full references are under Related work.",
             columns: ["Benchmark", "Adds", "Deletes", "Updates of a stored row", "What is compared"],
             rows: [
-              ["ann-benchmarks", "no", "no", "no", "Many libraries"],
-              ["VectorDBBench, streaming case", "yes", "no", "no", "Mostly databases and services"],
-              ["CANDY", "yes", "no", "no", "Algorithms in one framework"],
-              ["Big ANN 2023, streaming track", "yes", "yes", "no", "A DiskANN baseline and four entries"],
-              ["CANDOR-Bench", "yes", "yes", "no", "19 algorithms, most of them research code"],
-              ["This benchmark", "yes", "yes", "yes", `${competitors.length} published libraries`],
+              ["[ann-benchmarks](https://github.com/erikbern/ann-benchmarks)", "no", "no", "no", "Many libraries"],
+              [
+                "[VectorDBBench](https://github.com/zilliztech/VectorDBBench), streaming case",
+                "yes",
+                "no",
+                "no",
+                "Mostly databases and services",
+              ],
+              ["[CANDY](https://arxiv.org/abs/2406.19651)", "yes", "no", "no", "Algorithms in one framework"],
+              [
+                "[Big ANN 2023](https://arxiv.org/abs/2409.17424), streaming track",
+                "yes",
+                "yes",
+                "no",
+                "A DiskANN baseline and four entries",
+              ],
+              [
+                "[CANDOR-Bench](https://doi.org/10.1145/3786630)",
+                "yes",
+                "yes",
+                "no",
+                "19 algorithms, most of them research code",
+              ],
+              [`[This benchmark](${repo})`, "yes", "yes", "yes", `${competitors.length} published libraries`],
             ],
             wrapLast: true,
           },
@@ -88,9 +165,10 @@ export const streamingVectorBench: Project = {
         eyebrow: "Results",
         title: "One table for each size, with both tests side by side.",
         body: [
-          "After loading, each library gets the lowest search effort that reaches a recall@10 of 0.97 (recall@10 is the share of the true 10 nearest vectors that a search returns). That effort then stays the same, and the tables show what came out while the vectors changed. **Lowest recall** is the worst checkpoint. **Search p99** is the time that 99% of the searches stay within, including the wait behind a write or a clean-up. **Vector form** is how many bits a library stores for each number: every library starts with 8 and takes more only when it cannot reach 0.97.",
+          "After loading, each library gets the lowest search effort that reaches a recall@10 of 0.97 (recall@10 is the share of the true 10 nearest vectors that a search returns). That effort then stays the same, and the tables show what came out while the vectors changed. **Lowest recall** is the worst checkpoint. **Search p99** is the time that 99% of the searches stay within, including the wait behind a write or a clean-up. **Vector form** is how many bits a library stores for each number: every library starts with 8 and takes more only when it cannot reach 0.97. [How each library is used](https://github.com/humemai/streaming-vector-bench/blob/main/docs/libraries.md) has the details.",
           "Read recall first: a library that lost recall did less work for each search, so its times do not compare with the others. A run stops early when a library falls more than 30 seconds behind, and the notes say so. Each figure is the median of the runs with a result, and the Runs column gives their number for write-heavy plus sliding window. Read small differences as equal.",
-          results.findings,
+          `**Bold** is the best figure of a column among the libraries that finished that test in every run; the exact scan is only a reference. The [full tables](${docs}/results.md) have every measure with its lowest and highest run, and the [result files](${repo}/tree/main/results) of all runs are there too. These figures are those of [release 26.12.0](${repo}/releases/tag/26.12.0) ([DOI](${doi})).`,
+          withLibraryLinks(results.findings),
           table("100k", "100,000 vectors."),
           table("1m", "1,000,000 vectors."),
         ],
@@ -105,7 +183,7 @@ export const streamingVectorBench: Project = {
           "**Sliding window:** a collection of constant size whose oldest rows give way to new ones, with some updates and one burst of deletes halfway; it runs on the slower efficiency cores.",
           "An update gives a stored row a new vector under the same id. In the write-heavy test it is the vector of another text. In the sliding window it is the old vector moved 10 to 30% of the way toward the vector of another text, as after an edit.",
           "So compare libraries within a test, not the times of one test with those of the other.",
-          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers (Cohere embeddings of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
+          "Both replay a seeded stream at 300 operations per second over vectors of 768 numbers ([Cohere embeddings](https://docs.cohere.com/docs/embeddings) of Wikipedia text, from the [Big ANN Benchmarks](https://github.com/harsha-simhadri/big-ann-benchmarks)). At 100,000 vectors the sliding window replaces the rows about three times over. At 1,000,000 it replaces a little more than half of them, so it says less about very long use there.",
         ],
       },
       {
@@ -114,9 +192,9 @@ export const streamingVectorBench: Project = {
         eyebrow: "Fairness",
         title: "What is equal, what is not, and the machine.",
         body: [
-          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own default settings. Only the search effort is chosen, to reach the same recall target, on queries that are not scored. A library has three runs of each test, or five when the first three did not agree, by a rule that was fixed before the runs.",
-          "Not everything is equal. A library starts with 8-bit vectors and takes a wider form if it cannot reach the recall target after loading. We wrote the adapters that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Some libraries run on a Java virtual machine, and their memory mostly shows the heap they were given. Several runs share the machine at once.",
-          "All runs are on one machine: an Intel Core Ultra 7 265 with 8 performance cores and 12 efficiency cores, 62 GiB of memory, a solid state disk, and Ubuntu 26.04.1 LTS.",
+          "Within a test, every library gets the same rows, the same stream, the same pace, the same kind of core, 2 CPUs, 2 threads, and the same memory limit. Each is built with its own [default settings](https://github.com/humemai/streaming-vector-bench/blob/main/kit/settings.tsv). Only the search effort is chosen, to reach the same recall target, on queries that are not scored. A library has three runs of each test, or five when the first three did not agree, by a [rule that was fixed before the runs](https://github.com/humemai/streaming-vector-bench/blob/main/docs/method.md#repeats).",
+          "[Not everything is equal](https://github.com/humemai/streaming-vector-bench/blob/main/docs/fairness.md). A library starts with 8-bit vectors and takes a wider form if it cannot reach the recall target after loading. We wrote the [adapters](https://github.com/humemai/streaming-vector-bench/tree/main/adapters) that call the libraries, and their authors might call them better. Where a library has no clean-up for deleted rows, the adapter rebuilds its index. Some libraries run on a Java virtual machine, and their memory mostly shows the heap they were given. Several runs share the machine at once.",
+          "All runs are on [one machine](https://github.com/humemai/streaming-vector-bench/blob/main/docs/machine.md): an Intel Core Ultra 7 265 with 8 performance cores and 12 efficiency cores, 62 GiB of memory, a solid state disk, and Ubuntu 26.04.1 LTS.",
         ],
       },
       {
@@ -134,8 +212,8 @@ export const streamingVectorBench: Project = {
         eyebrow: "Related work",
         title: "Others have measured vector search under change.",
         body: [
-          "Among benchmarks, the streaming track of the Big ANN competition [1] runs adds and deletes on 10 million vectors or more. ann-benchmarks [2] compares many libraries on data that does not change, and the streaming case of VectorDBBench [3] adds vectors, mostly to databases and services. CANDY [4] compares algorithms under continuous adds, and it already split query time into the wait for pending writes and the search itself. Our search times with waits include that wait. CANDOR-Bench [5] runs adds and deletes on 19 algorithms, most of them research code. A recent comparison of libraries at equal recall keeps the data fixed [6]. Two smaller projects test adds and deletes on one or two implementations [7, 8].",
-          "Research on indexes that change includes FreshDiskANN [9], which shows that simple deletes make graph indexes lose recall, IP-DiskANN [10], which repairs the graph at each delete, work on rows that become unreachable in HNSW [11], a comparison of ways to delete [12], and methods for compressed, disk, cluster, and concurrent indexes [13, 14, 15, 16].",
+          "Among benchmarks, the streaming track of the [Big ANN competition](https://arxiv.org/abs/2409.17424) [1] runs adds and deletes on 10 million vectors or more. [ann-benchmarks](https://github.com/erikbern/ann-benchmarks) [2] compares many libraries on data that does not change, and the streaming case of [VectorDBBench](https://github.com/zilliztech/VectorDBBench) [3] adds vectors, mostly to databases and services. [CANDY](https://arxiv.org/abs/2406.19651) [4] compares algorithms under continuous adds, and it already split query time into the wait for pending writes and the search itself. Our search times with waits include that wait. [CANDOR-Bench](https://doi.org/10.1145/3786630) [5] runs adds and deletes on 19 algorithms, most of them research code. A recent [comparison of libraries at equal recall](https://arxiv.org/abs/2612.14076) keeps the data fixed [6]. Two smaller projects, [quiver](https://github.com/meryambn/quiver) and [VectorProof](https://github.com/gaurangp22/VectorProof), test adds and deletes on one or two implementations [7, 8].",
+          "Research on indexes that change includes [FreshDiskANN](https://arxiv.org/abs/2105.09613) [9], which shows that simple deletes make graph indexes lose recall, [IP-DiskANN](https://arxiv.org/abs/2502.13826) [10], which repairs the graph at each delete, work on [rows that become unreachable](https://arxiv.org/abs/2407.07871) in [HNSW](https://arxiv.org/abs/1603.09320) [11], a [comparison of ways to delete](https://arxiv.org/abs/2512.06200) [12], and methods for [compressed](https://arxiv.org/abs/2402.02044), [disk](https://doi.org/10.1145/3600006.3613166), [cluster](https://arxiv.org/abs/2411.00970), and [concurrent](https://doi.org/10.1145/3816782.3819219) indexes [13, 14, 15, 16].",
           `1. Harsha Vardhan Simhadri, Martin Aumüller, Amir Ingber, et al. [Results of the Big ANN: NeurIPS'23 competition](https://arxiv.org/abs/2409.17424). arXiv:2409.17424, 2024.
 2. Erik Bernhardsson et al. [ann-benchmarks](https://github.com/erikbern/ann-benchmarks). Software repository, GitHub, since 2015.
 3. Zilliz. [VectorDBBench](https://github.com/zilliztech/VectorDBBench). Software repository, GitHub, since 2023.
@@ -160,7 +238,7 @@ export const streamingVectorBench: Project = {
         eyebrow: "Limits",
         title: "What these tables cannot tell you.",
         body: [
-          "- One machine and one data set (768 numbers per vector, cosine distance). Other data can order the libraries differently.\n- The processor has AVX2 and no AVX-512. On one with AVX-512 the order can differ.\n- No tuning. A library with better settings for this work would do better than shown.\n- Default settings differ in how much they spend on the build, so load time and recall are not independent.\n- One process and one writer. Searching while other threads write is not measured.\n- The data is in memory before a run starts, so cold disks are not measured.\n- At 1,000,000 vectors the sliding window says less about very long use.\n- Runs share the machine, so small differences mean little.\n- The adapters, including the clean-up rules, are part of what is measured.",
+          "- One machine and one data set (768 numbers per vector, [cosine distance](https://en.wikipedia.org/wiki/Cosine_similarity)). Other data can order the libraries differently.\n- The processor has AVX2 and no AVX-512. On one with AVX-512 the order can differ.\n- No tuning. A library with better settings for this work would do better than shown.\n- Default settings differ in how much they spend on the build, so load time and recall are not independent.\n- One process and one writer. Searching while other threads write is not measured.\n- The data is in memory before a run starts, so cold disks are not measured.\n- At 1,000,000 vectors the sliding window says less about very long use.\n- Runs share the machine, so small differences mean little.\n- The adapters, including the clean-up rules, are part of what is measured.",
         ],
       },
     ],
@@ -177,7 +255,8 @@ export const streamingVectorBench: Project = {
     "Streaming Vector Bench runs vector search libraries through the same stream of adds, updates, deletes, and searches, and reports recall, search latency, and memory.",
   links: [
     { label: "View GitHub", href: repo },
-    { label: "Full tables", href: `${repo}/blob/main/docs/results.md` },
-    { label: "Method", href: `${repo}/blob/main/docs/method.md` },
+    { label: "Full tables", href: `${docs}/results.md` },
+    { label: "Method", href: `${docs}/method.md` },
+    { label: "Release 26.12.0", href: `${repo}/releases/tag/26.12.0` },
   ],
 };
