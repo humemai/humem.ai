@@ -2,10 +2,9 @@ import type { Project } from "../types";
 import { humemdbDocsUrl, humemdbRepoUrl } from "../shared";
 
 // The software page of HumemDB: what it is, how to install it, an example, how to share a file, and what the latest
-// release does. The research is on humemdb.ts. The text follows the documentation of release 0.9.0 (docs/index.md,
-// docs/limits.md, docs/cypher.md and docs/server.md at the tag 0.9.0). The first two Python blocks are one program, and
-// the block about the server is another. Both were run on the package from PyPI, and each comment under a print is what
-// it printed.
+// release does. The research is on humemdb.ts. The text follows the documentation of release 0.10.0. The first two
+// Python blocks are one program, and the block about the server is another. Both were run on 0.9.0 from PyPI, and
+// each comment under a print is what it printed.
 const docs = (page: string) => `${humemdbDocsUrl}latest/${page}/`;
 
 export const humemdbSoftware: Project = {
@@ -120,7 +119,21 @@ conn = humemdb.connect("http://127.0.0.1:8080")
 print(conn.cypher("MATCH (p:person) RETURN p.name AS name").data())
 # [{'name': 'Ada'}, {'name': 'Grace'}]
 ~~~`,
-          `Other languages use HTTP with JSON. Agents such as Claude Code and Codex connect through [MCP](https://modelcontextprotocol.io/), and a second token lets an agent read and never write. The server also comes as a container and as a program without Python. [The server's documentation](${docs("server")}) has the setup for each.`,
+          `To [import a file](${docs("server")}#import-a-file), call \`conn.import_file\` on the client. It sends the contents to the server, so the file can stay on your machine. Both ends need version 0.10.0 or later.`,
+          `Other languages use HTTP with JSON. Agents such as Claude Code and Codex connect through [MCP](https://modelcontextprotocol.io/), and a second token lets an agent read and never write. For clients such as [Claude Desktop](${docs("server")}#claude-desktop), \`humemdb mcp\` passes messages between standard input and output and the running server.`,
+          `The server also comes as a container and as a program without Python. [The server's documentation](${docs("server")}) has the setup for each.`,
+        ],
+      },
+      {
+        id: "agents",
+        navLabel: "Agents",
+        eyebrow: "Agents",
+        title: "Keep an agent's memory beside your tables.",
+        body: [
+          "Each Python integration runs inside your program. Install the extra for the framework you use.",
+          `In [LangGraph](${docs("langgraph")}), a checkpointer saves the state of one thread. A store saves memories that other threads can use. Give both the same file name to keep them together. Install with \`uv add "humemdb[langgraph]"\`.`,
+          `In [LangChain](${docs("langchain")}), keep documents, metadata, and embeddings together. Search by vector or combine text and vector search. Install with \`uv add "humemdb[langchain]"\`.`,
+          `In [CrewAI](${docs("crewai")}), save a crew's memories and the embeddings CrewAI supplies. Install with \`uv add "humemdb[crewai]"\` on Python 3.11 through 3.13.`,
         ],
       },
       {
@@ -129,7 +142,7 @@ print(conn.cypher("MATCH (p:person) RETURN p.name AS name").data())
         eyebrow: "Status",
         title: "An early release.",
         body: [
-          "The latest release is 0.9.0. HumemDB is young, and its API will still change. Read [the changes](https://github.com/humemai/humemdb/blob/main/CHANGELOG.md) before you upgrade.",
+          "The latest release is 0.10.0. HumemDB is young, and its API will still change. Read [the changes](https://github.com/humemai/humemdb/blob/main/CHANGELOG.md) before you upgrade.",
           `Its Cypher is a part of the language: reads, \`CREATE\`, \`MERGE\`, \`SET\`, \`REMOVE\`, \`DELETE\`, and the commands for tables, indexes, and constraints. Anything else is refused, and the message names what to do about it. [Cypher support](${docs("cypher")}) lists what runs, and [Limits](${docs("limits")}) says what the database does not do.`,
           "A HumemDB file is a normal SQLite file. You can open an existing SQLite database with HumemDB, and other programs can read a HumemDB file, but only HumemDB should write to it. Writes run one at a time.",
           "How we decided all this, and how the answers are checked, is on the [HumemDB research page](/research/humemdb).",
