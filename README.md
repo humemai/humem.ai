@@ -10,6 +10,8 @@ Page headers lead straight from the introduction and actions into the first sect
 - `/about`, `/contact`: the organization itself. Contributing is described on `/software` and `/research`, since everything there is open. HumemAI is an open source organization; the site must not suggest a product, pricing, or hosted tier.
 - `/product`, `/pricing`, and `/careers` were removed on 2026-09-16 and redirect permanently (see `next.config.ts`).
 
+The official MCP Registry checks ownership of the `ai.humem` namespace through a [public verification file](public/.well-known/mcp-registry-auth). See the [deployment check](docs/design/test-devices.md#mcp-registry-verification).
+
 ## Development
 
 ```bash

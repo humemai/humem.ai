@@ -42,6 +42,10 @@ Selections combine across a pull request. If the base is unavailable, an image h
 
 Local `npm run precheck`, pushes to main, daily checks, and manual workflow runs check the full sitemap in light mode and the core pages in dark mode as well.
 
+## MCP Registry verification
+
+The [Registry](https://modelcontextprotocol.io/registry/authentication) fetches a static file without a browser. After deploying a change to that file, check that `https://humem.ai/.well-known/mcp-registry-auth` returns HTTP 200 without a redirect or challenge and matches `public/.well-known/mcp-registry-auth` byte for byte. Only the public key belongs on the site.
+
 ## Notes
 
 - The two desktop rows share one user agent string. Nothing in the string encodes
