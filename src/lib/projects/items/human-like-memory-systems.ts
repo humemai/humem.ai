@@ -30,9 +30,10 @@ export const humanLikeMemorySystems: Project = {
           `Observations are represented as [RDF](https://www.w3.org/RDF/)-like quadruples and questions as structured relation queries:
 
 $$
-\\mathbf{x}^{(t)} = (\\mathbf{h}^{(t)}, \\mathbf{r}^{(t)}, \\mathbf{t}^{(t)}, t),
-\\qquad
-\\mathbf{q}^{(t)} = (\\mathbf{h}, \\mathbf{r}).
+\\begin{aligned}
+\\mathbf{x}^{(t)} &= (\\mathbf{h}^{(t)}, \\mathbf{r}^{(t)}, \\mathbf{t}^{(t)}, t), \\\\
+\\mathbf{q}^{(t)} &= (\\mathbf{h}, \\mathbf{r}).
+\\end{aligned}
 $$
 
 For example, $\\texttt{(laptop, at\\_location, desk, 42)}$ records a specific observation, while $\\texttt{(cat, at\\_location)}$ asks where the cat is. A correct answer yields a reward of $+1$ and an incorrect answer yields $0$.`,
@@ -46,9 +47,11 @@ For example, $\\texttt{(laptop, at\\_location, desk, 42)}$ records a specific ob
 With one agent, the setup can be summarized as
 
 $$
-S_t = (\\mathbf{x}^{(t)}, \\mathbf{q}^{(t)}), \\qquad
-A_t = (\\text{memory operation}, \\text{answer}), \\qquad
-R_t \\in \\{0, 1\\}.
+\\begin{aligned}
+S_t &= (\\mathbf{x}^{(t)}, \\mathbf{q}^{(t)}), \\\\
+A_t &= (\\text{memory operation}, \\text{answer}), \\\\
+R_t &\\in \\{0, 1\\}.
+\\end{aligned}
 $$
 
 Each agent maintains bounded **episodic** and **semantic** memory stores. Episodic memory keeps person-specific events with timestamps, while semantic memory compresses repeated experience into generalized world knowledge with strengths instead of timestamps. We compare four handcrafted policies under equal memory budgets: episodic only, semantic only, both episodic and semantic, and both with pretrained ConceptNet commonsense knowledge. We also evaluate a multi-agent setting where memories can be combined across agents.`,

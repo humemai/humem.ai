@@ -63,11 +63,11 @@ class="editorial-image-compact"
           `The capacity notation from the paper helps make the comparison precise. In the reported setup, short-term memory is fixed while long-term memory varies, for example
 
 $$
-|\\mathbf{M}_o| = 1,
-\\qquad
-|\\mathbf{M}_e| = 32,
-\\qquad
-|\\mathbf{M}_s| = 32.
+\\begin{aligned}
+|\\mathbf{M}_o| &= 1, \\\\
+|\\mathbf{M}_e| &= 32, \\\\
+|\\mathbf{M}_s| &= 32.
+\\end{aligned}
 $$
 
 The total long-term budget is therefore $|\\mathbf{M}_e| + |\\mathbf{M}_s|$, which is the quantity varied in the main experiments.`,
